@@ -37,54 +37,58 @@ export function Layout() {
         Portfolio Demo Store · Simulated Checkout · Live Express + MySQL Backend
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-[#DFE3DA]/80 bg-[#F4F5F0]/80 backdrop-blur-xl transition-colors">
-        <div className="mx-auto flex h-17 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="group flex items-baseline gap-3">
-            <span className="font-serif text-[26px] leading-none tracking-tight text-[#1A221D] transition-colors duration-200 group-hover:text-[#2F5D4A]">
+      <header className="sticky top-0 z-30 border-b border-[#DFE3DA]/80 bg-[#F4F5F0]/85 backdrop-blur-xl transition-colors">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+          <Link to="/" className="group flex shrink-0 items-baseline gap-2.5">
+            <span className="font-serif text-xl leading-none tracking-tight text-[#1A221D] whitespace-nowrap transition-colors duration-200 group-hover:text-[#2F5D4A] sm:text-[26px]">
               Plinth &amp; Key
             </span>
-            <span className="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.22em] text-[#5E6B61]">
+            <span className="hidden lg:inline-block font-mono text-[10px] uppercase tracking-[0.22em] text-[#5E6B61] whitespace-nowrap">
               Desk Studio
             </span>
           </Link>
 
-          <nav aria-label="Main navigation" className="flex items-center gap-1.5 sm:gap-2">
+          <nav aria-label="Main navigation" className="flex shrink-0 items-center gap-1 sm:gap-2">
             <NavLink
               to="/"
               end
+              aria-label="Shop"
+              title="Shop"
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
+                `inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-all duration-200 sm:px-3.5 sm:text-sm ${
                   isActive
                     ? 'bg-white text-[#1A221D] shadow-[0_2px_10px_-3px_rgba(28,27,24,0.12)] ring-1 ring-[#DFE3DA]'
                     : 'text-[#5E6B61] hover:bg-white/70 hover:text-[#1A221D]'
                 }`
               }
             >
-              <Store className="h-4 w-4" />
-              <span>Shop</span>
+              <Store className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Shop</span>
             </NavLink>
 
             <NavLink
               to="/admin/orders"
+              aria-label="Order Management"
+              title="Order Management"
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
+                `inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-all duration-200 sm:px-3.5 sm:text-sm ${
                   isActive
                     ? 'bg-white text-[#1A221D] shadow-[0_2px_10px_-3px_rgba(28,27,24,0.12)] ring-1 ring-[#DFE3DA]'
                     : 'text-[#5E6B61] hover:bg-white/70 hover:text-[#1A221D]'
                 }`
               }
             >
-              <ClipboardList className="h-4 w-4" />
-              <span className="hidden sm:inline">Order Management</span>
-              <span className="sm:hidden">Orders</span>
+              <ClipboardList className="h-4 w-4 shrink-0" />
+              <span className="hidden lg:inline">Order Management</span>
+              <span className="hidden sm:inline lg:hidden">Orders</span>
             </NavLink>
 
             {user ? (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#DFE3DA] bg-white py-1 pl-1.5 pr-2 text-xs">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2F5D4A] font-mono text-[10px] font-semibold text-white">
+              <div className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#DFE3DA] bg-white py-1 pl-1.5 pr-1.5 text-xs whitespace-nowrap sm:gap-1.5 sm:pr-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2F5D4A] font-mono text-[10px] font-semibold text-white">
                   {user.initials}
                 </span>
-                <span className="hidden md:inline max-w-24 truncate font-medium text-[#1A221D]">
+                <span className="hidden lg:inline max-w-24 truncate font-medium text-[#1A221D]">
                   {user.name}
                 </span>
                 <button
@@ -100,16 +104,18 @@ export function Layout() {
             ) : (
               <NavLink
                 to="/login"
+                aria-label="Sign In"
+                title="Sign In"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200 ${
+                  `inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-all duration-200 sm:px-3.5 sm:text-sm ${
                     isActive
                       ? 'bg-white text-[#1A221D] shadow-[0_2px_10px_-3px_rgba(28,27,24,0.12)] ring-1 ring-[#DFE3DA]'
                       : 'text-[#5E6B61] hover:bg-white/70 hover:text-[#1A221D]'
                   }`
                 }
               >
-                <User className="h-4 w-4" />
-                <span className="hidden md:inline">Sign In</span>
+                <User className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline">Sign In</span>
               </NavLink>
             )}
 
@@ -117,7 +123,7 @@ export function Layout() {
               type="button"
               onClick={openDrawer}
               aria-label={`Open shopping cart with ${itemCount} items`}
-              className="group relative ml-1 inline-flex items-center gap-2 rounded-full bg-[#1A221D] px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#27342C] hover:shadow-md active:translate-y-0 active:scale-[0.97] cursor-pointer"
+              className="group relative ml-0.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#1A221D] px-2.5 py-2 text-xs font-medium text-white whitespace-nowrap shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#27342C] hover:shadow-md active:translate-y-0 active:scale-[0.97] sm:ml-1 sm:gap-2 sm:px-4 sm:text-sm cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4 transition-transform duration-200 group-hover:scale-105" />
               <span className="hidden sm:inline">Cart</span>

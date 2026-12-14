@@ -103,7 +103,7 @@ export function ProductDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#5E6B61]">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5E6B61]">
         <Link to="/" className="hover:text-[#1A221D]">
           Shop
         </Link>
@@ -206,9 +206,12 @@ export function ProductDetailPage() {
               </h2>
               <dl className="mt-3 divide-y divide-[#DFE3DA] rounded-xl border border-[#DFE3DA] bg-white">
                 {specEntries.map(([label, value]) => (
-                  <div key={label} className="grid grid-cols-2 gap-4 px-4 py-3 text-sm">
-                    <dt className="font-medium text-[#5E6B61]">{label}</dt>
-                    <dd className="text-right font-medium text-[#1A221D]">{String(value)}</dd>
+                  <div
+                    key={label}
+                    className="grid grid-cols-1 gap-1 px-4 py-3 text-sm sm:grid-cols-2 sm:gap-4"
+                  >
+                    <dt className="text-xs font-medium text-[#5E6B61] sm:text-sm">{label}</dt>
+                    <dd className="font-medium text-[#1A221D] sm:text-right">{String(value)}</dd>
                   </div>
                 ))}
               </dl>

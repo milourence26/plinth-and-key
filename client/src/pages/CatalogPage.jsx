@@ -104,17 +104,17 @@ export function CatalogPage() {
               morning.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#catalog"
-                className="group inline-flex items-center gap-2 rounded-full bg-[#1A221D] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2F5D4A] hover:shadow-md active:translate-y-0"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1A221D] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2F5D4A] hover:shadow-md active:translate-y-0 sm:w-auto"
               >
                 Explore the Collection
                 <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </a>
               <Link
                 to="/admin/orders"
-                className="inline-flex items-center gap-2 rounded-full border border-[#D4DACF] bg-white px-5 py-3.5 text-sm font-medium text-[#1A221D] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1A221D] hover:shadow-xs active:translate-y-0"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#D4DACF] bg-white px-5 py-3.5 text-sm font-medium text-[#1A221D] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1A221D] hover:shadow-xs active:translate-y-0 sm:w-auto"
               >
                 Live Order Desk
               </Link>
@@ -181,7 +181,7 @@ export function CatalogPage() {
                   alt="American black walnut dual monitor shelf"
                   className="aspect-square h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#1A221D] backdrop-blur-sm">
+                <span className="absolute bottom-2 left-2 max-w-[calc(100%-16px)] truncate rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#1A221D] backdrop-blur-sm">
                   FSC Black Walnut
                 </span>
               </Link>
@@ -195,7 +195,7 @@ export function CatalogPage() {
                   alt="Matte charcoal architect desk task lamp with brass joints"
                   className="aspect-square h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-[#1A221D] backdrop-blur-sm">
+                <span className="absolute bottom-2 left-2 max-w-[calc(100%-16px)] truncate rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#1A221D] backdrop-blur-sm">
                   Warm Brass Lighting
                 </span>
               </Link>
@@ -206,11 +206,11 @@ export function CatalogPage() {
 
       <section id="catalog" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-[#DFE3DA] bg-white/95 p-4 shadow-[0_4px_24px_-12px_rgba(28,27,24,0.08)] sm:p-5">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 whitespace-nowrap sm:flex-wrap sm:overflow-visible sm:pb-0">
             <button
               type="button"
               onClick={() => setSelectedCategory('')}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 active:scale-[0.97] sm:py-1.5 cursor-pointer ${
                 selectedCategory === ''
                   ? 'bg-[#1A221D] text-white shadow-xs'
                   : 'bg-[#F4F5F0] text-[#5E6B61] hover:bg-[#EAECE5] hover:text-[#1A221D]'
@@ -223,7 +223,7 @@ export function CatalogPage() {
                 key={cat.slug}
                 type="button"
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 active:scale-[0.97] sm:py-1.5 cursor-pointer ${
                   selectedCategory === cat.slug
                     ? 'bg-[#2F5D4A] text-white shadow-xs'
                     : 'bg-[#F4F5F0] text-[#5E6B61] hover:bg-[#EAECE5] hover:text-[#1A221D]'

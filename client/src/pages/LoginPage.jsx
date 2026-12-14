@@ -134,11 +134,11 @@ export function LoginPage() {
       </Link>
 
       <div className="animate-fade-in mt-3.5 grid overflow-hidden rounded-2xl border border-[#DFE3DA] bg-white shadow-[0_16px_44px_-24px_rgba(26,34,29,0.16)] md:grid-cols-12">
-        {/* Compact Left Studio Showcase */}
+        {/* Compact Left Studio Showcase (sits below form on mobile, left on desktop) */}
         <div
           onMouseEnter={() => setCarouselPaused(true)}
           onMouseLeave={() => setCarouselPaused(false)}
-          className="flex flex-col justify-between bg-[#1A221D] p-6 text-[#F4F5F0] md:col-span-5"
+          className="order-2 flex flex-col justify-between bg-[#1A221D] p-6 text-[#F4F5F0] md:order-1 md:col-span-5"
         >
           <h2
             key={activeSlide.slug}
@@ -226,8 +226,8 @@ export function LoginPage() {
           </p>
         </div>
 
-        {/* Right Normal-Size Form Panel */}
-        <div className="flex flex-col justify-center p-6 sm:p-7 md:col-span-7">
+        {/* Right Normal-Size Form Panel (sits first above fold on mobile) */}
+        <div className="order-1 flex flex-col justify-center p-6 sm:p-7 md:order-2 md:col-span-7">
           <div className="w-full">
             {/* Sliding Segmented Pill Tab Switcher */}
             <div

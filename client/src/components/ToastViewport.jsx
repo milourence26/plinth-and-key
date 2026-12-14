@@ -9,7 +9,7 @@ export function ToastViewport() {
   const isSuccess = toast.tone === 'success';
 
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-50 flex max-w-sm justify-end px-4 sm:px-0">
+    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center sm:inset-x-auto sm:bottom-5 sm:right-5 sm:max-w-sm sm:justify-end">
       <div
         key={toast.id}
         role="status"

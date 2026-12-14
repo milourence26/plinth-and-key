@@ -205,8 +205,8 @@ export function OrderManagementPage() {
       </div>
 
       <div className="mt-6 rounded-2xl border border-[#DFE3DA] bg-white p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 whitespace-nowrap lg:flex-wrap lg:overflow-visible lg:pb-0">
             {STATUS_TABS.map((tab) => {
               const active = statusFilter === tab.value;
               const count =
@@ -218,7 +218,7 @@ export function OrderManagementPage() {
                   key={tab.value || 'all'}
                   type="button"
                   onClick={() => setStatusFilter(tab.value)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition lg:py-1.5 cursor-pointer ${
                     active
                       ? 'bg-[#1A221D] text-white'
                       : 'bg-[#F4F5F0] text-[#5E6B61] hover:bg-[#EAECE5] hover:text-[#1A221D]'
@@ -272,58 +272,91 @@ export function OrderManagementPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#DFE3DA] bg-[#F4F5F0] font-mono text-[11px] uppercase tracking-wider text-[#5E6B61]">
-                <tr>
-                  <th className="px-5 py-3.5">Order #</th>
-                  <th className="px-5 py-3.5">Customer</th>
-                  <th className="px-5 py-3.5">Date</th>
-                  <th className="px-5 py-3.5">Items</th>
-                  <th className="px-5 py-3.5">Total</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EAECE5]">
-                {orders.map((order) => (
-                  <tr
-                    key={order.orderNumber}
-                    className="transition hover:bg-[#F4F5F0]/70"
-                  >
-                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs font-semibold text-[#1A221D]">
+          <div>
+            {/* Desktop column header */}
+            <div className="hidden border-b border-[#DFE3DA] bg-[#F4F5F0] px-5 py-3.5 font-mono text-[11px] uppercase tracking-wider text-[#5E6B61] lg:grid lg:grid-cols-12 lg:gap-4">
+              <div className="col-span-2">Order #</div>
+              <div className="col-span-3">Customer</div>
+              <div className="col-span-2">Date</div>
+              <div className="col-span-1">Items</div>
+              <div className="col-span-1">Total</div>
+              <div className="col-span-2">Status</div>
+              <div className="col-span-1 text-right">Action</div>
+            </div>
+
+            {/* Responsive stacked cards on mobile/tablet -> aligned grid rows on desktop */}
+            <ul className="divide-y divide-[#EAECE5]">
+              {orders.map((order) => (
+                <li
+                  key={order.orderNumber}
+                  className="p-4 transition hover:bg-[#F4F5F0]/70 sm:p-5 lg:grid lg:grid-cols-12 lg:items-center lg:gap-4 lg:py-4"
+                >
+                  {/* Order # (+ mobile status badge) */}
+                  <div className="flex items-center justify-between gap-2 lg:col-span-2">
+                    <span className="font-mono text-xs font-semibold text-[#1A221D]">
                       {order.orderNumber}
-                    </td>
-                    <td className="px-5 py-4">
-                      <p className="font-medium text-[#1A221D]">{order.customerName}</p>
-                      <p className="text-xs text-[#5E6B61]">{order.customerEmail}</p>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-xs text-[#5E6B61]">
-                      {formatDate(order.createdAt)}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#1A221D] tabular-nums">
-                      {order.itemCount ?? '—'}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 font-mono text-sm font-semibold text-[#1A221D] tabular-nums">
-                      {formatCents(order.totalCents)}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4">
+                    </span>
+                    <div className="lg:hidden">
                       <StatusBadge status={order.status} />
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => openOrderDetail(order.orderNumber)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#DFE3DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A221D] transition hover:border-[#2F5D4A] hover:text-[#2F5D4A] cursor-pointer"
-                      >
-                        Inspect
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                  </div>
+
+                  {/* Customer */}
+                  <div className="mt-2 min-w-0 lg:col-span-3 lg:mt-0">
+                    <p className="truncate text-sm font-medium text-[#1A221D]">
+                      {order.customerName}
+                    </p>
+                    <p className="truncate text-xs text-[#5E6B61]">{order.customerEmail}</p>
+                  </div>
+
+                  {/* Date */}
+                  <div className="mt-2 flex items-center gap-3 text-xs text-[#5E6B61] lg:col-span-2 lg:mt-0">
+                    <span>{formatDate(order.createdAt)}</span>
+                    <span className="lg:hidden">·</span>
+                    <span className="font-mono lg:hidden">
+                      {order.itemCount ?? '—'} {order.itemCount === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
+
+                  {/* Desktop items count */}
+                  <div className="hidden font-mono text-xs text-[#1A221D] tabular-nums lg:col-span-1 lg:block">
+                    {order.itemCount ?? '—'}
+                  </div>
+
+                  {/* Total (+ mobile Inspect button) */}
+                  <div className="mt-3 flex items-center justify-between border-t border-[#EAECE5] pt-3 lg:col-span-1 lg:mt-0 lg:block lg:border-0 lg:pt-0">
+                    <span className="font-mono text-sm font-semibold text-[#1A221D] tabular-nums">
+                      {formatCents(order.totalCents)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openOrderDetail(order.orderNumber)}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#DFE3DA] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1A221D] transition hover:border-[#2F5D4A] hover:text-[#2F5D4A] lg:hidden cursor-pointer"
+                    >
+                      Inspect
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Desktop status badge */}
+                  <div className="hidden lg:col-span-2 lg:block">
+                    <StatusBadge status={order.status} />
+                  </div>
+
+                  {/* Desktop Inspect button */}
+                  <div className="hidden lg:col-span-1 lg:flex lg:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => openOrderDetail(order.orderNumber)}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#DFE3DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A221D] transition hover:border-[#2F5D4A] hover:text-[#2F5D4A] cursor-pointer"
+                    >
+                      Inspect
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

@@ -137,14 +137,17 @@ export function OrderConfirmationPage() {
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#5E6B61]">Items</h2>
           <ul className="mt-3 divide-y divide-[#EAECE5]">
             {(order.items || []).map((item) => (
-              <li key={item.productId} className="flex items-center justify-between py-3 text-sm">
-                <div>
+              <li
+                key={item.productId}
+                className="flex items-start justify-between gap-3 py-3 text-sm"
+              >
+                <div className="min-w-0 flex-1">
                   <p className="font-medium text-[#1A221D]">{item.productName}</p>
                   <p className="font-mono text-xs text-[#5E6B61]">
                     {item.productSku} · Qty {item.quantity} × {formatCents(item.unitPriceCents)}
                   </p>
                 </div>
-                <p className="font-mono font-semibold text-[#1A221D] tabular-nums">
+                <p className="shrink-0 font-mono font-semibold text-[#1A221D] tabular-nums">
                   {formatCents(item.lineTotalCents)}
                 </p>
               </li>
@@ -173,10 +176,10 @@ export function OrderConfirmationPage() {
           </dl>
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             to={`/admin/orders?highlight=${encodeURIComponent(order.orderNumber)}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#2F5D4A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#234738]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2F5D4A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#234738] sm:w-auto sm:py-2.5"
           >
             <ClipboardList className="h-4 w-4" />
             Manage This Order
@@ -184,7 +187,7 @@ export function OrderConfirmationPage() {
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#DFE3DA] bg-white px-5 py-2.5 text-sm font-semibold text-[#1A221D] transition hover:bg-[#F4F5F0]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#DFE3DA] bg-white px-5 py-3 text-sm font-semibold text-[#1A221D] transition hover:bg-[#F4F5F0] sm:w-auto sm:py-2.5"
           >
             <Store className="h-4 w-4" />
             Back to Store
