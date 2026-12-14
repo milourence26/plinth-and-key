@@ -3,8 +3,8 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 
 describe('GET /api/health & error envelope', () => {
-  it('returns 200 when MySQL responds to SELECT 1', async () => {
-    const pool = { query: vi.fn().mockResolvedValue([[{ ok: 1 }]]) };
+  it('returns 200 when PostgreSQL responds to SELECT 1', async () => {
+    const pool = { query: vi.fn().mockResolvedValue({ rows: [{ ok: 1 }] }) };
     const res = await request(createApp(pool)).get('/api/health');
 
     expect(res.status).toBe(200);

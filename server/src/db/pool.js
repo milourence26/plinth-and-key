@@ -1,16 +1,21 @@
-import mysql from 'mysql2/promise';
+import { Pool } from 'pg';
 
 export function createPool(dbConfig) {
-  return mysql.createPool({
+  if (dbConfig.connectionString) {
+    return new Pool({
+      connectionString: dbConfig.connectionString,
+      ssl: dbConfig.ssl,
+      max: 10,
+    });
+  }
+
+  return new Pool({
     host: dbConfig.host,
     port: dbConfig.port,
     user: dbConfig.user,
     password: dbConfig.password,
     database: dbConfig.database,
     ssl: dbConfig.ssl,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-    namedPlaceholders: false,
+    max: 10,
   });
 }

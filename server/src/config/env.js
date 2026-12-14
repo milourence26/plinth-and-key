@@ -1,36 +1,44 @@
 export function parseDbConfig(env = process.env) {
-  const sslEnabled = String(env.DB_SSL || '').toLowerCase() === 'true';
+  const sslEnv = String(env.DB_SSL || '').toLowerCase();
+  const sslExplicitTrue = sslEnv === 'true';
+  const sslExplicitFalse = sslEnv === 'false';
 
-  if (env.DATABASE_URL && env.DATABASE_URL.trim() !== '') {
-    const parsed = new URL(env.DATABASE_URL.trim());
-    const sslMode = (
-      parsed.searchParams.get('sslmode') ||
-      parsed.searchParams.get('ssl-mode') ||
-      ''
-    ).toLowerCase();
-    const urlSsl =
+  const rawUrl = (env.DATABASE_URL || env.POSTGRES_URL || '').trim();
+  if (rawUrl !== '') {
+    const parsed = new URL(rawUrl);
+    const sslMode = (parsed.searchParams.get('sslmode') || '').toLowerCase();
+    const isManagedCloudHost =
+      parsed.hostname.endsWith('.neon.tech') ||
+      parsed.hostname.endsWith('.supabase.co') ||
+      parsed.hostname.endsWith('.supabase.com');
+
+    const urlRequiresSsl =
       parsed.searchParams.get('ssl') === 'true' ||
-      sslMode === 'required' ||
-      sslMode === 'verify_ca' ||
-      sslMode === 'verify_identity';
+      sslMode === 'require' ||
+      sslMode === 'verify-ca' ||
+      sslMode === 'verify-full' ||
+      isManagedCloudHost;
+
+    const useSsl = sslExplicitFalse ? false : sslExplicitTrue || urlRequiresSsl;
 
     return {
+      connectionString: rawUrl,
       host: parsed.hostname || '127.0.0.1',
-      port: parsed.port ? Number(parsed.port) : 3306,
-      user: decodeURIComponent(parsed.username || 'root'),
+      port: parsed.port ? Number(parsed.port) : 5432,
+      user: decodeURIComponent(parsed.username || 'postgres'),
       password: decodeURIComponent(parsed.password || ''),
-      database: parsed.pathname.replace(/^\//, '') || 'plinth_and_key',
-      ssl: sslEnabled || urlSsl ? { rejectUnauthorized: true } : undefined,
+      database: parsed.pathname.replace(/^\//, '') || 'postgres',
+      ssl: useSsl ? { rejectUnauthorized: false } : undefined,
     };
   }
 
   return {
     host: env.DB_HOST || '127.0.0.1',
-    port: env.DB_PORT ? Number(env.DB_PORT) : 3306,
-    user: env.DB_USER || 'root',
+    port: env.DB_PORT ? Number(env.DB_PORT) : 5432,
+    user: env.DB_USER || 'postgres',
     password: env.DB_PASSWORD ?? '',
     database: env.DB_NAME || 'plinth_and_key',
-    ssl: sslEnabled ? { rejectUnauthorized: true } : undefined,
+    ssl: sslExplicitTrue ? { rejectUnauthorized: false } : undefined,
   };
 }
 

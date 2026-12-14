@@ -15,24 +15,50 @@ const validCheckoutBody = {
   items: [{ productId: 1, quantity: 1 }],
 };
 
-function createTransactionalPool(initialProducts) {
+function createTransactionalPgPool(initialProducts) {
   const products = new Map(initialProducts.map((p) => [p.id, { ...p }]));
   let lockChain = Promise.resolve();
   let nextOrderId = 50;
 
   return {
     products,
-    async getConnection() {
+    async connect() {
       let releaseLock;
       const myTurn = lockChain;
       let locked = false;
       let snapshot = null;
 
-      const conn = {
-        beginTransaction: vi.fn(async () => {
-          snapshot = new Map([...products.entries()].map(([k, v]) => [k, { ...v }]));
-        }),
+      const client = {
         query: vi.fn(async (sql, params = []) => {
+          if (/^BEGIN$/i.test(sql.trim())) {
+            snapshot = new Map([...products.entries()].map(([k, v]) => [k, { ...v }]));
+            return { rows: [] };
+          }
+
+          if (/^COMMIT$/i.test(sql.trim())) {
+            snapshot = null;
+            if (releaseLock) {
+              releaseLock();
+              releaseLock = null;
+            }
+            return { rows: [] };
+          }
+
+          if (/^ROLLBACK$/i.test(sql.trim())) {
+            if (snapshot) {
+              products.clear();
+              for (const [k, v] of snapshot.entries()) {
+                products.set(k, v);
+              }
+              snapshot = null;
+            }
+            if (releaseLock) {
+              releaseLock();
+              releaseLock = null;
+            }
+            return { rows: [] };
+          }
+
           if (/FOR UPDATE/i.test(sql)) {
             await myTurn;
             if (!locked) {
@@ -41,50 +67,32 @@ function createTransactionalPool(initialProducts) {
                 releaseLock = resolve;
               });
             }
-            const rows = params
+            const ids = Array.isArray(params[0]) ? params[0] : [];
+            const rows = ids
               .map((id) => products.get(Number(id)))
               .filter(Boolean)
               .map((p) => ({ ...p }));
-            return [rows];
+            return { rows };
           }
 
-          if (/UPDATE products SET stock_qty = stock_qty - \?/i.test(sql)) {
+          if (/UPDATE products SET stock_qty = stock_qty - \$1/i.test(sql)) {
             const [qty, id] = params;
             const p = products.get(Number(id));
             p.stock_qty -= Number(qty);
-            return [{ affectedRows: 1 }];
+            return { rowCount: 1, rows: [] };
           }
 
           if (/INSERT INTO orders/i.test(sql)) {
             const id = nextOrderId++;
-            return [{ insertId: id }];
+            const now = new Date().toISOString();
+            return { rows: [{ id, created_at: now, updated_at: now }] };
           }
 
           if (/INSERT INTO order_items/i.test(sql)) {
-            return [{ affectedRows: 1 }];
+            return { rowCount: 1, rows: [] };
           }
 
-          return [[]];
-        }),
-        commit: vi.fn(async () => {
-          snapshot = null;
-          if (releaseLock) {
-            releaseLock();
-            releaseLock = null;
-          }
-        }),
-        rollback: vi.fn(async () => {
-          if (snapshot) {
-            products.clear();
-            for (const [k, v] of snapshot.entries()) {
-              products.set(k, v);
-            }
-            snapshot = null;
-          }
-          if (releaseLock) {
-            releaseLock();
-            releaseLock = null;
-          }
+          return { rows: [] };
         }),
         release: vi.fn(() => {
           if (releaseLock) {
@@ -94,7 +102,7 @@ function createTransactionalPool(initialProducts) {
         }),
       };
 
-      return conn;
+      return client;
     },
   };
 }
@@ -117,7 +125,7 @@ describe('Pricing & transactional checkout (POST /api/orders)', () => {
   });
 
   it('creates an order atomically, decrements stock, and returns 201 with orderNumber & snapshots', async () => {
-    const pool = createTransactionalPool([
+    const pool = createTransactionalPgPool([
       {
         id: 1,
         sku: 'PK-KBD-001',
@@ -152,7 +160,7 @@ describe('Pricing & transactional checkout (POST /api/orders)', () => {
   });
 
   it('merges duplicate productId entries before checking stock and rejects with 409 INSUFFICIENT_STOCK', async () => {
-    const pool = createTransactionalPool([
+    const pool = createTransactionalPgPool([
       {
         id: 1,
         sku: 'PK-KBD-001',
@@ -186,7 +194,7 @@ describe('Pricing & transactional checkout (POST /api/orders)', () => {
   });
 
   it('handles concurrent checkout on the last unit in stock with one 201 and one 409', async () => {
-    const pool = createTransactionalPool([
+    const pool = createTransactionalPgPool([
       {
         id: 2,
         sku: 'PK-KBD-002',
@@ -211,8 +219,8 @@ describe('Pricing & transactional checkout (POST /api/orders)', () => {
     expect(pool.products.get(2).stock_qty).toBe(0);
   });
 
-  it('returns 400 VALIDATION_ERROR before touching MySQL on invalid checkout input', async () => {
-    const pool = { getConnection: vi.fn() };
+  it('returns 400 VALIDATION_ERROR before touching PostgreSQL on invalid checkout input', async () => {
+    const pool = { connect: vi.fn() };
     const res = await request(createApp(pool))
       .post('/api/orders')
       .send({ ...validCheckoutBody, customerEmail: 'not-an-email', items: [] });
@@ -220,6 +228,6 @@ describe('Pricing & transactional checkout (POST /api/orders)', () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
     expect(res.body.error.details.length).toBeGreaterThan(0);
-    expect(pool.getConnection).not.toHaveBeenCalled();
+    expect(pool.connect).not.toHaveBeenCalled();
   });
 });

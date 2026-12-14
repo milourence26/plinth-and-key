@@ -41,14 +41,14 @@ function mapProductRow(row) {
 }
 
 export async function listCategories(pool) {
-  const [rows] = await pool.query(`
+  const { rows } = await pool.query(`
     SELECT
       c.id,
       c.slug,
       c.name,
       c.description,
       c.sort_order,
-      COUNT(p.id) AS product_count
+      COUNT(p.id)::int AS product_count
     FROM categories c
     LEFT JOIN products p ON p.category_id = c.id
     GROUP BY c.id, c.slug, c.name, c.description, c.sort_order
@@ -70,16 +70,16 @@ export async function listProducts(pool, filters = {}) {
   const params = [];
 
   if (typeof filters.category === 'string' && filters.category.trim() !== '') {
-    conditions.push('c.slug = ?');
     params.push(filters.category.trim());
+    conditions.push(`c.slug = $${params.length}`);
   }
 
   if (typeof filters.search === 'string' && filters.search.trim() !== '') {
-    const pattern = `%${escapeLikePattern(filters.search.trim())}%`;
+    params.push(`%${escapeLikePattern(filters.search.trim())}%`);
+    const idx = params.length;
     conditions.push(
-      "(p.name LIKE ? ESCAPE '\\\\' OR p.tagline LIKE ? ESCAPE '\\\\' OR p.description LIKE ? ESCAPE '\\\\')"
+      `(p.name ILIKE $${idx} ESCAPE '\\' OR p.tagline ILIKE $${idx} ESCAPE '\\' OR p.description ILIKE $${idx} ESCAPE '\\')`
     );
-    params.push(pattern, pattern, pattern);
   }
 
   if (String(filters.inStock).toLowerCase() === 'true') {
@@ -87,12 +87,13 @@ export async function listProducts(pool, filters = {}) {
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  const sortKey = typeof filters.sort === 'string' && Object.hasOwn(SORT_MAP, filters.sort)
-    ? filters.sort
-    : 'featured';
+  const sortKey =
+    typeof filters.sort === 'string' && Object.hasOwn(SORT_MAP, filters.sort)
+      ? filters.sort
+      : 'featured';
   const orderBy = SORT_MAP[sortKey];
 
-  const [rows] = await pool.query(
+  const { rows } = await pool.query(
     `
     SELECT
       p.id,
@@ -121,7 +122,7 @@ export async function listProducts(pool, filters = {}) {
 }
 
 export async function getProductBySlug(pool, slug) {
-  const [rows] = await pool.query(
+  const { rows } = await pool.query(
     `
     SELECT
       p.id,
@@ -140,7 +141,7 @@ export async function getProductBySlug(pool, slug) {
       c.name AS category_name
     FROM products p
     INNER JOIN categories c ON c.id = p.category_id
-    WHERE p.slug = ?
+    WHERE p.slug = $1
     LIMIT 1
     `,
     [slug]

@@ -64,21 +64,20 @@ function mergeOrderItems(items) {
 export async function createOrder(pool, payload) {
   const mergedItems = mergeOrderItems(payload.items);
   const productIds = mergedItems.map((i) => i.productId);
-  const placeholders = productIds.map(() => '?').join(', ');
 
-  const conn = await pool.getConnection();
+  const client = await pool.connect();
   try {
-    await conn.beginTransaction();
+    await client.query('BEGIN');
 
-    const [productRows] = await conn.query(
+    const { rows: productRows } = await client.query(
       `
       SELECT id, sku, name, price_cents, stock_qty
       FROM products
-      WHERE id IN (${placeholders})
+      WHERE id = ANY($1::int[])
       ORDER BY id ASC
       FOR UPDATE
       `,
-      productIds
+      [productIds]
     );
 
     const productById = new Map(productRows.map((row) => [Number(row.id), row]));
@@ -134,20 +133,21 @@ export async function createOrder(pool, payload) {
     const notes = payload.notes && payload.notes.trim() !== '' ? payload.notes.trim() : null;
 
     for (const line of lineItems) {
-      await conn.query(
-        'UPDATE products SET stock_qty = stock_qty - ? WHERE id = ?',
+      await client.query(
+        'UPDATE products SET stock_qty = stock_qty - $1, updated_at = NOW() WHERE id = $2',
         [line.quantity, line.productId]
       );
     }
 
-    const [orderInsert] = await conn.query(
+    const { rows: insertedOrders } = await client.query(
       `
       INSERT INTO orders (
         order_number, customer_name, customer_email,
         shipping_address, shipping_city, shipping_postal_code, shipping_country,
         payment_method, subtotal_cents, shipping_cents, tax_cents, total_cents,
         status, notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'pending', $13)
+      RETURNING id, created_at, updated_at
       `,
       [
         orderNumber,
@@ -166,15 +166,16 @@ export async function createOrder(pool, payload) {
       ]
     );
 
-    const orderId = Number(orderInsert.insertId);
+    const insertedOrder = insertedOrders[0];
+    const orderId = Number(insertedOrder.id);
 
     for (const line of lineItems) {
-      await conn.query(
+      await client.query(
         `
         INSERT INTO order_items (
           order_id, product_id, product_name_snapshot, product_sku_snapshot,
           unit_price_cents_snapshot, quantity, line_total_cents
-        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7)
         `,
         [
           orderId,
@@ -188,7 +189,7 @@ export async function createOrder(pool, payload) {
       );
     }
 
-    await conn.commit();
+    await client.query('COMMIT');
 
     return {
       id: orderId,
@@ -206,14 +207,21 @@ export async function createOrder(pool, payload) {
       totalCents: totals.totalCents,
       status: 'pending',
       notes,
-      createdAt: new Date().toISOString(),
+      createdAt:
+        insertedOrder.created_at instanceof Date
+          ? insertedOrder.created_at.toISOString()
+          : insertedOrder.created_at || new Date().toISOString(),
       items: lineItems,
     };
   } catch (err) {
-    await conn.rollback();
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // Preserve original error
+    }
     throw err;
   } finally {
-    conn.release();
+    client.release();
   }
 }
 
@@ -222,25 +230,25 @@ export async function listOrders(pool, filters = {}) {
   const params = [];
 
   if (filters.status) {
-    conditions.push('o.status = ?');
     params.push(filters.status);
+    conditions.push(`o.status = $${params.length}`);
   }
 
   if (typeof filters.search === 'string' && filters.search.trim() !== '') {
-    const pattern = `%${escapeLikePattern(filters.search.trim())}%`;
+    params.push(`%${escapeLikePattern(filters.search.trim())}%`);
+    const idx = params.length;
     conditions.push(
-      "(o.order_number LIKE ? ESCAPE '\\\\' OR o.customer_name LIKE ? ESCAPE '\\\\' OR o.customer_email LIKE ? ESCAPE '\\\\')"
+      `(o.order_number ILIKE $${idx} ESCAPE '\\' OR o.customer_name ILIKE $${idx} ESCAPE '\\' OR o.customer_email ILIKE $${idx} ESCAPE '\\')`
     );
-    params.push(pattern, pattern, pattern);
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-  const [orderRows] = await pool.query(
+  const { rows: orderRows } = await pool.query(
     `
     SELECT
       o.*,
-      COALESCE(SUM(oi.quantity), 0) AS item_count
+      COALESCE(SUM(oi.quantity), 0)::int AS item_count
     FROM orders o
     LEFT JOIN order_items oi ON oi.order_id = o.id
     ${whereClause}
@@ -250,11 +258,11 @@ export async function listOrders(pool, filters = {}) {
     params
   );
 
-  const [summaryRows] = await pool.query(`
+  const { rows: summaryRows } = await pool.query(`
     SELECT
       status,
-      COUNT(*) AS order_count,
-      COALESCE(SUM(total_cents), 0) AS revenue_cents
+      COUNT(*)::int AS order_count,
+      COALESCE(SUM(total_cents), 0)::bigint AS revenue_cents
     FROM orders
     GROUP BY status
   `);
@@ -286,8 +294,8 @@ export async function listOrders(pool, filters = {}) {
 }
 
 export async function getOrderByNumber(pool, orderNumber) {
-  const [orderRows] = await pool.query(
-    'SELECT * FROM orders WHERE order_number = ? LIMIT 1',
+  const { rows: orderRows } = await pool.query(
+    'SELECT * FROM orders WHERE order_number = $1 LIMIT 1',
     [orderNumber]
   );
 
@@ -296,8 +304,8 @@ export async function getOrderByNumber(pool, orderNumber) {
   }
 
   const order = mapOrderRow(orderRows[0]);
-  const [itemRows] = await pool.query(
-    'SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC',
+  const { rows: itemRows } = await pool.query(
+    'SELECT * FROM order_items WHERE order_id = $1 ORDER BY id ASC',
     [order.id]
   );
 
@@ -308,12 +316,12 @@ export async function getOrderByNumber(pool, orderNumber) {
 }
 
 export async function updateOrderStatus(pool, orderNumber, nextStatus) {
-  const conn = await pool.getConnection();
+  const client = await pool.connect();
   try {
-    await conn.beginTransaction();
+    await client.query('BEGIN');
 
-    const [orderRows] = await conn.query(
-      'SELECT * FROM orders WHERE order_number = ? FOR UPDATE',
+    const { rows: orderRows } = await client.query(
+      'SELECT * FROM orders WHERE order_number = $1 FOR UPDATE',
       [orderNumber]
     );
 
@@ -333,32 +341,43 @@ export async function updateOrderStatus(pool, orderNumber, nextStatus) {
       );
     }
 
-    const [itemRows] = await conn.query(
-      'SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC',
+    const { rows: itemRows } = await client.query(
+      'SELECT * FROM order_items WHERE order_id = $1 ORDER BY product_id ASC',
       [currentOrder.id]
     );
 
     if (nextStatus === 'cancelled' && RESTOCKABLE_PRE_SHIP_STATUSES.has(currentOrder.status)) {
       for (const item of itemRows) {
-        await conn.query(
-          'UPDATE products SET stock_qty = stock_qty + ? WHERE id = ?',
+        await client.query(
+          'UPDATE products SET stock_qty = stock_qty + $1, updated_at = NOW() WHERE id = $2',
           [Number(item.quantity), Number(item.product_id)]
         );
       }
     }
 
-    await conn.query('UPDATE orders SET status = ? WHERE id = ?', [nextStatus, currentOrder.id]);
+    const { rows: updatedRows } = await client.query(
+      'UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING updated_at',
+      [nextStatus, currentOrder.id]
+    );
 
-    await conn.commit();
+    await client.query('COMMIT');
 
     return {
-      ...mapOrderRow({ ...currentOrder, status: nextStatus }),
+      ...mapOrderRow({
+        ...currentOrder,
+        status: nextStatus,
+        updated_at: updatedRows?.[0]?.updated_at ?? currentOrder.updated_at,
+      }),
       items: itemRows.map(mapOrderItemRow),
     };
   } catch (err) {
-    await conn.rollback();
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // Preserve original error
+    }
     throw err;
   } finally {
-    conn.release();
+    client.release();
   }
 }

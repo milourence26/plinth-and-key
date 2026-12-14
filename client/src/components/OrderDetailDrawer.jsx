@@ -143,7 +143,7 @@ export function OrderDetailDrawer({
                 )}
                 {actions.some((a) => a.status === 'cancelled') && (
                   <p className="mt-2 text-[11px] text-[#5E6B61]">
-                    Cancelling before shipment automatically restores item quantities in MySQL.
+                    Cancelling before shipment automatically restores item quantities in PostgreSQL.
                   </p>
                 )}
               </div>

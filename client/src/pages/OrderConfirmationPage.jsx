@@ -83,7 +83,7 @@ export function OrderConfirmationPage() {
               Thank you, {order.customerName}
             </h1>
             <p className="mt-1 text-sm text-[#5E6B61]">
-              Your order has been persisted to MySQL and inventory has been updated atomically.
+              Your order has been persisted to PostgreSQL and inventory has been updated atomically.
             </p>
           </div>
         </div>

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import mysql from 'mysql2/promise';
+import { Client } from 'pg';
 import { parseDbConfig } from '../src/config/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -10,48 +10,39 @@ const serverRoot = path.resolve(__dirname, '..');
 
 dotenv.config({ path: path.join(serverRoot, '.env') });
 
-export async function runDbSetup({ env = process.env, mysqlLib = mysql } = {}) {
+export async function runDbSetup({ env = process.env, ClientClass = Client } = {}) {
   const dbConfig = parseDbConfig(env);
   const schemaSql = fs.readFileSync(path.join(serverRoot, 'sql/schema.sql'), 'utf8');
   const seedSql = fs.readFileSync(path.join(serverRoot, 'sql/seed.sql'), 'utf8');
 
-  const safeDbName = dbConfig.database.replace(/`/g, '');
+  const clientOptions = dbConfig.connectionString
+    ? { connectionString: dbConfig.connectionString, ssl: dbConfig.ssl }
+    : {
+        host: dbConfig.host,
+        port: dbConfig.port,
+        user: dbConfig.user,
+        password: dbConfig.password,
+        database: dbConfig.database,
+        ssl: dbConfig.ssl,
+      };
 
-  const connection = await mysqlLib.createConnection({
-    host: dbConfig.host,
-    port: dbConfig.port,
-    user: dbConfig.user,
-    password: dbConfig.password,
-    ssl: dbConfig.ssl,
-    multipleStatements: true,
-  });
+  const client = new ClientClass(clientOptions);
+  await client.connect();
 
   try {
-    try {
-      await connection.query(
-        `CREATE DATABASE IF NOT EXISTS \`${safeDbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
-      );
-    } catch (err) {
-      // Managed cloud MySQL instances often pre-provision the database and restrict CREATE DATABASE.
-      if (err.code !== 'ER_DBACCESS_DENIED_ERROR' && err.code !== 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
-        throw err;
-      }
-    }
+    await client.query(schemaSql);
+    await client.query(seedSql);
 
-    await connection.query(`USE \`${safeDbName}\`;`);
-    await connection.query(schemaSql);
-    await connection.query(seedSql);
-
-    const [[counts]] = await connection.query(`
+    const { rows } = await client.query(`
       SELECT
-        (SELECT COUNT(*) FROM categories) AS categories,
-        (SELECT COUNT(*) FROM products) AS products,
-        (SELECT COUNT(*) FROM orders) AS orders
+        (SELECT COUNT(*)::int FROM categories) AS categories,
+        (SELECT COUNT(*)::int FROM products) AS products,
+        (SELECT COUNT(*)::int FROM orders) AS orders
     `);
 
-    return { database: safeDbName, counts };
+    return { database: dbConfig.database, counts: rows[0] };
   } finally {
-    await connection.end();
+    await client.end();
   }
 }
 
@@ -62,15 +53,15 @@ if (isMain) {
   runDbSetup()
     .then(({ database, counts }) => {
       console.log(
-        `Plinth & Key database "${database}" is ready (${counts.categories} categories, ${counts.products} products, ${counts.orders} orders).`
+        `Plinth & Key PostgreSQL database "${database}" is ready (${counts.categories} categories, ${counts.products} products, ${counts.orders} orders).`
       );
     })
     .catch((err) => {
       console.error('Database setup failed:', err.message);
-      if (err.code === 'ER_ACCESS_DENIED_ERROR') {
-        console.error('Hint: Check DB_USER and DB_PASSWORD in server/.env.');
+      if (err.code === '28P01') {
+        console.error('Hint: Check your PostgreSQL credentials in DATABASE_URL or server/.env.');
       } else if (err.code === 'ECONNREFUSED') {
-        console.error('Hint: Make sure your MySQL server is running and DB_HOST/DB_PORT are correct.');
+        console.error('Hint: Make sure PostgreSQL is running or set DATABASE_URL to your Neon/Supabase connection string.');
       }
       process.exit(1);
     });

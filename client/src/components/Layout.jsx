@@ -8,7 +8,7 @@ import { CartDrawer } from './CartDrawer.jsx';
 import { ToastViewport } from './ToastViewport.jsx';
 import { BrandMark } from './BrandMark.jsx';
 
-const STACK_BADGES = ['React', 'Node.js', 'Express', 'MySQL'];
+const STACK_BADGES = ['React', 'Node.js', 'Express', 'PostgreSQL'];
 
 export function Layout() {
   const { user, signOut } = useAuth();
@@ -35,7 +35,7 @@ export function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F5F0] text-[#1A221D]">
       <div className="bg-[#1A221D] px-4 py-2 text-center text-[11px] font-medium tracking-wide text-[#DCE3DC]">
-        Portfolio Demo Store · Simulated Checkout · Live Express + MySQL Backend
+        Portfolio Demo Store · Simulated Checkout · Live Express + PostgreSQL Backend
       </div>
 
       <header className="sticky top-0 z-30 border-b border-[#DFE3DA]/80 bg-[#F4F5F0]/85 backdrop-blur-xl transition-colors">

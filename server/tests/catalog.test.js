@@ -9,11 +9,11 @@ const sampleProductRow = {
   name: 'Plinth 75 Mechanical Keyboard',
   tagline: 'CNC-milled 75% gasket-mount keyboard.',
   description: 'Full keyboard description.',
-  specs_json: JSON.stringify({ Layout: '75%', Weight: '1.62 kg' }),
+  specs_json: { Layout: '75%', Weight: '1.62 kg' },
   price_cents: 18900,
   stock_qty: 14,
-  image_url: '/images/products/plinth-75-mechanical-keyboard.png',
-  featured: 1,
+  image_url: '/images/products/plinth-75-mechanical-keyboard.jpg',
+  featured: true,
   category_id: 1,
   category_slug: 'keyboards',
   category_name: 'Keyboards',
@@ -22,18 +22,18 @@ const sampleProductRow = {
 describe('Catalog REST endpoints', () => {
   it('GET /api/categories returns mapped categories with numeric productCount', async () => {
     const pool = {
-      query: vi.fn().mockResolvedValue([
-        [
+      query: vi.fn().mockResolvedValue({
+        rows: [
           {
             id: 1,
             slug: 'keyboards',
             name: 'Keyboards',
             description: 'Machined mechanical boards.',
             sort_order: 1,
-            product_count: '3',
+            product_count: 3,
           },
         ],
-      ]),
+      }),
     };
 
     const res = await request(createApp(pool)).get('/api/categories');
@@ -53,8 +53,8 @@ describe('Catalog REST endpoints', () => {
     });
   });
 
-  it('GET /api/products filters by category, search, sort, and inStock using parameterized SQL', async () => {
-    const pool = { query: vi.fn().mockResolvedValue([[sampleProductRow]]) };
+  it('GET /api/products filters by category, search, sort, and inStock using parameterized PostgreSQL', async () => {
+    const pool = { query: vi.fn().mockResolvedValue({ rows: [sampleProductRow] }) };
 
     const res = await request(createApp(pool))
       .get('/api/products')
@@ -74,15 +74,15 @@ describe('Catalog REST endpoints', () => {
     });
 
     const [sql, params] = pool.query.mock.calls[0];
-    expect(sql).toMatch(/c\.slug = \?/);
+    expect(sql).toMatch(/c\.slug = \$1/);
+    expect(sql).toMatch(/ILIKE \$2/i);
     expect(sql).toMatch(/p\.stock_qty > 0/);
     expect(sql).toMatch(/ORDER BY p\.price_cents ASC/i);
-    expect(params).toContain('keyboards');
-    expect(params).toContain('%tactile%');
+    expect(params).toEqual(['keyboards', '%tactile%']);
   });
 
   it('GET /api/products falls back to default sort on untrusted sort and escapes LIKE wildcards', async () => {
-    const pool = { query: vi.fn().mockResolvedValue([[]]) };
+    const pool = { query: vi.fn().mockResolvedValue({ rows: [] }) };
 
     const res = await request(createApp(pool))
       .get('/api/products')
@@ -97,7 +97,7 @@ describe('Catalog REST endpoints', () => {
 
   it('GET /api/products ignores Object.prototype keys like toString and constructor in sort param', async () => {
     for (const protoSort of ['toString', 'constructor', 'valueOf', 'hasOwnProperty']) {
-      const pool = { query: vi.fn().mockResolvedValue([[]]) };
+      const pool = { query: vi.fn().mockResolvedValue({ rows: [] }) };
       const res = await request(createApp(pool))
         .get('/api/products')
         .query({ sort: protoSort });
@@ -110,7 +110,7 @@ describe('Catalog REST endpoints', () => {
   });
 
   it('GET /api/products/:slug returns single product DTO or 404 PRODUCT_NOT_FOUND', async () => {
-    const poolFound = { query: vi.fn().mockResolvedValue([[sampleProductRow]]) };
+    const poolFound = { query: vi.fn().mockResolvedValue({ rows: [sampleProductRow] }) };
     const foundRes = await request(createApp(poolFound)).get(
       '/api/products/plinth-75-mechanical-keyboard'
     );
@@ -118,7 +118,7 @@ describe('Catalog REST endpoints', () => {
     expect(foundRes.body.product.slug).toBe('plinth-75-mechanical-keyboard');
     expect(foundRes.body.product.specs).toEqual({ Layout: '75%', Weight: '1.62 kg' });
 
-    const poolMissing = { query: vi.fn().mockResolvedValue([[]]) };
+    const poolMissing = { query: vi.fn().mockResolvedValue({ rows: [] }) };
     const missingRes = await request(createApp(poolMissing)).get('/api/products/nonexistent');
     expect(missingRes.status).toBe(404);
     expect(missingRes.body.error.code).toBe('PRODUCT_NOT_FOUND');

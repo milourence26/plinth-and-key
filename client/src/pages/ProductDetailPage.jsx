@@ -191,7 +191,7 @@ export function ProductDetailPage() {
             </div>
             <div className="flex items-center gap-2 text-xs text-[#5E6B61]">
               <CheckCircle2 className="h-4 w-4 text-[#2F5D4A] shrink-0" />
-              <span>Live MySQL stock</span>
+              <span>Live PostgreSQL stock</span>
             </div>
             <div className="flex items-center gap-2 text-xs text-[#5E6B61]">
               <ShieldCheck className="h-4 w-4 text-[#2F5D4A] shrink-0" />

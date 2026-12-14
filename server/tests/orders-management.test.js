@@ -51,14 +51,14 @@ describe('Order Management REST endpoints', () => {
     const pool = {
       query: vi
         .fn()
-        .mockResolvedValueOnce([[sampleOrderRow]])
-        .mockResolvedValueOnce([
-          [
-            { status: 'pending', order_count: 1, revenue_cents: 14376 },
-            { status: 'delivered', order_count: 2, revenue_cents: 50000 },
-            { status: 'cancelled', order_count: 1, revenue_cents: 99999 },
+        .mockResolvedValueOnce({ rows: [sampleOrderRow] })
+        .mockResolvedValueOnce({
+          rows: [
+            { status: 'pending', order_count: 1, revenue_cents: '14376' },
+            { status: 'delivered', order_count: 2, revenue_cents: '50000' },
+            { status: 'cancelled', order_count: 1, revenue_cents: '99999' },
           ],
-        ]),
+        }),
     };
 
     const res = await request(createApp(pool)).get('/api/orders');
@@ -88,7 +88,7 @@ describe('Order Management REST endpoints', () => {
 
   it('GET /api/orders escapes LIKE wildcards and rejects invalid status filter with 400', async () => {
     const pool = {
-      query: vi.fn().mockResolvedValueOnce([[]]).mockResolvedValueOnce([[]]),
+      query: vi.fn().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] }),
     };
 
     const okRes = await request(createApp(pool))
@@ -97,9 +97,8 @@ describe('Order Management REST endpoints', () => {
 
     expect(okRes.status).toBe(200);
     const [sql, params] = pool.query.mock.calls[0];
-    expect(sql).toMatch(/o\.status = \?/);
-    expect(params).toContain('pending');
-    expect(params).toContain('%PK-2026\\_100\\%%');
+    expect(sql).toMatch(/o\.status = \$1/);
+    expect(params).toEqual(['pending', '%PK-2026\\_100\\%%']);
 
     const badRes = await request(createApp(pool))
       .get('/api/orders')
@@ -112,8 +111,8 @@ describe('Order Management REST endpoints', () => {
     const poolFound = {
       query: vi
         .fn()
-        .mockResolvedValueOnce([[sampleOrderRow]])
-        .mockResolvedValueOnce([sampleOrderItems]),
+        .mockResolvedValueOnce({ rows: [sampleOrderRow] })
+        .mockResolvedValueOnce({ rows: sampleOrderItems }),
     };
 
     const foundRes = await request(createApp(poolFound)).get('/api/orders/PK-20261214-1003');
@@ -122,7 +121,7 @@ describe('Order Management REST endpoints', () => {
     expect(foundRes.body.order.items).toHaveLength(2);
     expect(foundRes.body.order.items[0].productSku).toBe('PK-KBD-002');
 
-    const poolMissing = { query: vi.fn().mockResolvedValueOnce([[]]) };
+    const poolMissing = { query: vi.fn().mockResolvedValueOnce({ rows: [] }) };
     const missingRes = await request(createApp(poolMissing)).get('/api/orders/PK-MISSING');
     expect(missingRes.status).toBe(404);
     expect(missingRes.body.error.code).toBe('ORDER_NOT_FOUND');
@@ -130,29 +129,28 @@ describe('Order Management REST endpoints', () => {
 
   it('PATCH /api/orders/:orderNumber/status cancels a pending order and atomically restocks items', async () => {
     const stockUpdates = [];
-    const conn = {
-      beginTransaction: vi.fn().mockResolvedValue(),
+    const queries = [];
+    const client = {
       query: vi.fn(async (sql, params) => {
-        if (/FROM orders WHERE order_number = \? FOR UPDATE/i.test(sql)) {
-          return [[{ ...sampleOrderRow, status: 'pending' }]];
+        queries.push(sql.trim());
+        if (/FROM orders WHERE order_number = \$1 FOR UPDATE/i.test(sql)) {
+          return { rows: [{ ...sampleOrderRow, status: 'pending' }] };
         }
-        if (/FROM order_items WHERE order_id = \?/i.test(sql)) {
-          return [sampleOrderItems];
+        if (/FROM order_items WHERE order_id = \$1/i.test(sql)) {
+          return { rows: sampleOrderItems };
         }
-        if (/UPDATE products SET stock_qty = stock_qty \+ \?/i.test(sql)) {
+        if (/UPDATE products SET stock_qty = stock_qty \+ \$1/i.test(sql)) {
           stockUpdates.push({ qty: params[0], productId: params[1] });
-          return [{ affectedRows: 1 }];
+          return { rowCount: 1, rows: [] };
         }
-        if (/UPDATE orders SET status = \?/i.test(sql)) {
-          return [{ affectedRows: 1 }];
+        if (/UPDATE orders SET status = \$1/i.test(sql)) {
+          return { rows: [{ updated_at: '2026-12-14T12:00:00.000Z' }] };
         }
-        return [[]];
+        return { rows: [] };
       }),
-      commit: vi.fn().mockResolvedValue(),
-      rollback: vi.fn().mockResolvedValue(),
       release: vi.fn(),
     };
-    const pool = { getConnection: vi.fn().mockResolvedValue(conn) };
+    const pool = { connect: vi.fn().mockResolvedValue(client) };
 
     const res = await request(createApp(pool))
       .patch('/api/orders/PK-20261214-1003/status')
@@ -164,29 +162,28 @@ describe('Order Management REST endpoints', () => {
       { qty: 1, productId: 2 },
       { qty: 2, productId: 12 },
     ]);
-    expect(conn.commit).toHaveBeenCalledTimes(1);
-    expect(conn.release).toHaveBeenCalledTimes(1);
+    expect(queries).toContain('COMMIT');
+    expect(client.release).toHaveBeenCalledTimes(1);
   });
 
   it('PATCH /api/orders/:orderNumber/status rejects invalid or terminal transitions without restocking', async () => {
     for (const currentStatus of ['shipped', 'delivered', 'cancelled']) {
       const restockSpy = vi.fn();
-      const conn = {
-        beginTransaction: vi.fn().mockResolvedValue(),
+      const queries = [];
+      const client = {
         query: vi.fn(async (sql) => {
-          if (/FROM orders WHERE order_number = \? FOR UPDATE/i.test(sql)) {
-            return [[{ ...sampleOrderRow, status: currentStatus }]];
+          queries.push(sql.trim());
+          if (/FROM orders WHERE order_number = \$1 FOR UPDATE/i.test(sql)) {
+            return { rows: [{ ...sampleOrderRow, status: currentStatus }] };
           }
           if (/UPDATE products/i.test(sql)) {
             restockSpy();
           }
-          return [[]];
+          return { rows: [] };
         }),
-        commit: vi.fn().mockResolvedValue(),
-        rollback: vi.fn().mockResolvedValue(),
         release: vi.fn(),
       };
-      const pool = { getConnection: vi.fn().mockResolvedValue(conn) };
+      const pool = { connect: vi.fn().mockResolvedValue(client) };
 
       const res = await request(createApp(pool))
         .patch('/api/orders/PK-20261214-1003/status')
@@ -195,8 +192,8 @@ describe('Order Management REST endpoints', () => {
       expect(res.status).toBe(409);
       expect(res.body.error.code).toBe('INVALID_STATUS_TRANSITION');
       expect(restockSpy).not.toHaveBeenCalled();
-      expect(conn.rollback).toHaveBeenCalledTimes(1);
-      expect(conn.release).toHaveBeenCalledTimes(1);
+      expect(queries).toContain('ROLLBACK');
+      expect(client.release).toHaveBeenCalledTimes(1);
     }
   });
 });

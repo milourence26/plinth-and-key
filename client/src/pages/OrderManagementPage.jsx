@@ -140,7 +140,7 @@ export function OrderManagementPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#2F5D4A]">
-            Live MySQL Order Operations
+            Live PostgreSQL Order Operations
           </p>
           <h1 className="mt-1 font-serif text-3xl text-[#1A221D] sm:text-4xl">Order Management</h1>
           <p className="mt-1 text-sm text-[#5E6B61]">
