@@ -1,0 +1,15 @@
+{
+  "name": "plinth-and-key",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plinth & Key — Full-stack E-Commerce Shopping Platform (React, Node.js, Express, MySQL)",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "db:setup": "npm --prefix server run db:setup",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "build": "npm --prefix client run build"
+  }
+}
