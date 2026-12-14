@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <rect width="64" height="64" rx="15" fill="#1A221D" />
-  <line x1="17" y1="47" x2="47" y2="17" stroke="#B57B45" stroke-width="3" stroke-linecap="round" />
+  <line x1="17" y1="47" x2="47" y2="17" stroke="#4E9A7B" stroke-width="3" stroke-linecap="round" />
   <text
     x="21"
-    y="29"
+    y="30"
     text-anchor="middle"
-    font-family="'DM Sans', system-ui, -apple-system, sans-serif"
-    font-size="21"
-    font-weight="700"
+    font-family="'Fraunces', Georgia, serif"
+    font-size="22"
+    font-weight="600"
     fill="#F4F5F0"
   >
     P
@@ -16,10 +16,10 @@
     x="44"
     y="50"
     text-anchor="middle"
-    font-family="'DM Sans', system-ui, -apple-system, sans-serif"
-    font-size="21"
+    font-family="'Fraunces', Georgia, serif"
+    font-size="22"
     font-weight="500"
-    fill="#DCE3DC"
+    fill="#CFE0D6"
   >
     K
   </text>

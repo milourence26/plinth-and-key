@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { CartDrawer } from './CartDrawer.jsx';
 import { ToastViewport } from './ToastViewport.jsx';
-import { BrandMark, BrandWordmark } from './BrandMark.jsx';
+import { BrandMark } from './BrandMark.jsx';
 
 const STACK_BADGES = ['React', 'Node.js', 'Express', 'MySQL'];
 
@@ -46,7 +46,14 @@ export function Layout() {
             className="group flex shrink-0 items-center gap-2 sm:gap-2.5"
           >
             <BrandMark className="h-7 w-7 rounded-lg shadow-2xs transition-transform duration-200 group-hover:scale-105 sm:h-8 sm:w-8" />
-            <BrandWordmark />
+            <span className="flex items-baseline gap-2.5">
+              <span className="font-serif text-lg leading-none tracking-tight text-[#1A221D] whitespace-nowrap transition-colors duration-200 group-hover:text-[#2F5D4A] sm:text-[24px]">
+                Plinth &amp; Key
+              </span>
+              <span className="hidden lg:inline-block font-mono text-[10px] uppercase tracking-[0.22em] text-[#5E6B61] whitespace-nowrap">
+                Desk Studio
+              </span>
+            </span>
           </Link>
 
           <nav aria-label="Main navigation" className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -149,7 +156,7 @@ export function Layout() {
           <div className="max-w-md">
             <Link to="/" aria-label="Plinth & Key" className="group inline-flex items-center gap-2.5">
               <BrandMark className="h-7 w-7 rounded-lg" />
-              <BrandWordmark size="sm" />
+              <span className="font-serif text-xl text-[#1A221D]">Plinth &amp; Key</span>
             </Link>
             <p className="mt-1 text-xs leading-relaxed text-[#5E6B61]">
               Thoughtful objects for calmer desks. Designed and engineered as an original full-stack
