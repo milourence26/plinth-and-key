@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --color-canvas: #F7F5F0;
-  --color-linen: #F1ECE3;
+  --color-canvas: #F4F5F0;
+  --color-linen: #EAECE5;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #EFECE5;
-  --color-ink: #1C1B18;
-  --color-stone: #6B665C;
-  --color-line: #E4DFD5;
-  --color-accent: #A85A34;
-  --color-accent-dark: #8C4726;
+  --color-surface-muted: #EAECE5;
+  --color-ink: #1A221D;
+  --color-stone: #5E6B61;
+  --color-line: #DFE3DA;
+  --color-accent: #2F5D4A;
+  --color-accent-dark: #234738;
+  --color-warm: #B57B45;
 }
 
 @layer base {
@@ -22,6 +23,12 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  .font-serif {
+    font-variation-settings: "SOFT" 50;
   }
 
   button,

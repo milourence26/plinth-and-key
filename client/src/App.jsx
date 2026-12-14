@@ -18,11 +18,11 @@ function ScrollToTop() {
 function NotFoundPage() {
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A85A34]">404</p>
-      <h1 className="mt-2 font-serif text-4xl text-[#1C1B18]">Page not found</h1>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#2F5D4A]">404</p>
+      <h1 className="mt-2 font-serif text-4xl text-[#1A221D]">Page not found</h1>
       <Link
         to="/"
-        className="mt-6 inline-block rounded-full bg-[#1C1B18] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A85A34]"
+        className="mt-6 inline-block rounded-full bg-[#1A221D] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2F5D4A]"
       >
         Return to Store
       </Link>

@@ -17,7 +17,7 @@ const STATUS_LABELS = {
 };
 
 export function StatusBadge({ status }) {
-  const style = STATUS_STYLES[status] || 'bg-[#EFECE5] text-[#1C1B18] border-[#E4DFD5]';
+  const style = STATUS_STYLES[status] || 'bg-[#EAECE5] text-[#1A221D] border-[#DFE3DA]';
   const label = STATUS_LABELS[status] || status;
   return (
     <span

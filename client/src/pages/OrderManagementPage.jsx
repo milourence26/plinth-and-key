@@ -139,11 +139,11 @@ export function OrderManagementPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A85A34]">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#2F5D4A]">
             Live MySQL Order Operations
           </p>
-          <h1 className="mt-1 font-serif text-3xl text-[#1C1B18] sm:text-4xl">Order Management</h1>
-          <p className="mt-1 text-sm text-[#6B665C]">
+          <h1 className="mt-1 font-serif text-3xl text-[#1A221D] sm:text-4xl">Order Management</h1>
+          <p className="mt-1 text-sm text-[#5E6B61]">
             Inspect placed orders, advance fulfillment statuses, or cancel pre-shipped orders to
             restock inventory automatically.
           </p>
@@ -152,7 +152,7 @@ export function OrderManagementPage() {
         <button
           type="button"
           onClick={() => setReloadNonce((n) => n + 1)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4DFD5] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1B18] hover:bg-[#EFECE5] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#DFE3DA] bg-white px-3.5 py-2 text-xs font-semibold text-[#1A221D] hover:bg-[#EAECE5] cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
@@ -160,30 +160,30 @@ export function OrderManagementPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+        <div className="rounded-2xl border border-[#DFE3DA] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#5E6B61]">
             Total Orders
           </p>
           <p
             data-testid="kpi-total-orders"
-            className="mt-2 font-mono text-2xl font-semibold text-[#1C1B18] tabular-nums"
+            className="mt-2 font-mono text-2xl font-semibold text-[#1A221D] tabular-nums"
           >
             {summary.totalOrders}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+        <div className="rounded-2xl border border-[#DFE3DA] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#5E6B61]">
             Gross Revenue
           </p>
           <p
             data-testid="kpi-gross-revenue"
-            className="mt-2 font-mono text-2xl font-semibold text-[#1C1B18] tabular-nums"
+            className="mt-2 font-mono text-2xl font-semibold text-[#1A221D] tabular-nums"
           >
             {formatCents(summary.grossRevenueCents)}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">Pending</p>
+        <div className="rounded-2xl border border-[#DFE3DA] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#5E6B61]">Pending</p>
           <p
             data-testid="kpi-pending"
             className="mt-2 font-mono text-2xl font-semibold text-amber-800 tabular-nums"
@@ -191,20 +191,20 @@ export function OrderManagementPage() {
             {summary.countsByStatus?.pending || 0}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+        <div className="rounded-2xl border border-[#DFE3DA] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#5E6B61]">
             In Fulfillment
           </p>
           <p
             data-testid="kpi-in-fulfillment"
-            className="mt-2 font-mono text-2xl font-semibold text-[#A85A34] tabular-nums"
+            className="mt-2 font-mono text-2xl font-semibold text-[#2F5D4A] tabular-nums"
           >
             {inFulfillmentCount}
           </p>
         </div>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-[#E4DFD5] bg-white p-4 sm:p-5">
+      <div className="mt-6 rounded-2xl border border-[#DFE3DA] bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-1.5">
             {STATUS_TABS.map((tab) => {
@@ -220,8 +220,8 @@ export function OrderManagementPage() {
                   onClick={() => setStatusFilter(tab.value)}
                   className={`rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     active
-                      ? 'bg-[#1C1B18] text-white'
-                      : 'bg-[#F7F5F0] text-[#6B665C] hover:bg-[#EFECE5] hover:text-[#1C1B18]'
+                      ? 'bg-[#1A221D] text-white'
+                      : 'bg-[#F4F5F0] text-[#5E6B61] hover:bg-[#EAECE5] hover:text-[#1A221D]'
                   }`}
                 >
                   {tab.label} <span className="font-mono opacity-75">({count})</span>
@@ -231,21 +231,21 @@ export function OrderManagementPage() {
           </div>
 
           <div className="relative w-full lg:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B665C]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5E6B61]" />
             <input
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search order #, customer, email..."
               aria-label="Search orders"
-              className="w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] py-2 pl-9 pr-8 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] py-2 pl-9 pr-8 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
                 aria-label="Clear order search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B665C] hover:text-[#1C1B18] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5E6B61] hover:text-[#1A221D] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -261,20 +261,20 @@ export function OrderManagementPage() {
       )}
 
       {!error && (
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#E4DFD5] bg-white">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-[#DFE3DA] bg-white">
         {loading ? (
-          <div className="p-10 text-center text-sm text-[#6B665C]">Loading orders...</div>
+          <div className="p-10 text-center text-sm text-[#5E6B61]">Loading orders...</div>
         ) : orders.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="font-serif text-2xl text-[#1C1B18]">No orders match this filter</p>
-            <p className="mt-1 text-sm text-[#6B665C]">
+            <p className="font-serif text-2xl text-[#1A221D]">No orders match this filter</p>
+            <p className="mt-1 text-sm text-[#5E6B61]">
               Try switching status tabs or place a new order from the storefront.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E4DFD5] bg-[#F7F5F0] font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+              <thead className="border-b border-[#DFE3DA] bg-[#F4F5F0] font-mono text-[11px] uppercase tracking-wider text-[#5E6B61]">
                 <tr>
                   <th className="px-5 py-3.5">Order #</th>
                   <th className="px-5 py-3.5">Customer</th>
@@ -285,26 +285,26 @@ export function OrderManagementPage() {
                   <th className="px-5 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE5]">
+              <tbody className="divide-y divide-[#EAECE5]">
                 {orders.map((order) => (
                   <tr
                     key={order.orderNumber}
-                    className="transition hover:bg-[#F7F5F0]/70"
+                    className="transition hover:bg-[#F4F5F0]/70"
                   >
-                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs font-semibold text-[#1C1B18]">
+                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs font-semibold text-[#1A221D]">
                       {order.orderNumber}
                     </td>
                     <td className="px-5 py-4">
-                      <p className="font-medium text-[#1C1B18]">{order.customerName}</p>
-                      <p className="text-xs text-[#6B665C]">{order.customerEmail}</p>
+                      <p className="font-medium text-[#1A221D]">{order.customerName}</p>
+                      <p className="text-xs text-[#5E6B61]">{order.customerEmail}</p>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-xs text-[#6B665C]">
+                    <td className="whitespace-nowrap px-5 py-4 text-xs text-[#5E6B61]">
                       {formatDate(order.createdAt)}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#1C1B18] tabular-nums">
+                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#1A221D] tabular-nums">
                       {order.itemCount ?? '—'}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 font-mono text-sm font-semibold text-[#1C1B18] tabular-nums">
+                    <td className="whitespace-nowrap px-5 py-4 font-mono text-sm font-semibold text-[#1A221D] tabular-nums">
                       {formatCents(order.totalCents)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-4">
@@ -314,7 +314,7 @@ export function OrderManagementPage() {
                       <button
                         type="button"
                         onClick={() => openOrderDetail(order.orderNumber)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#E4DFD5] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1B18] transition hover:border-[#A85A34] hover:text-[#A85A34] cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#DFE3DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A221D] transition hover:border-[#2F5D4A] hover:text-[#2F5D4A] cursor-pointer"
                       >
                         Inspect
                         <ChevronRight className="h-3.5 w-3.5" />

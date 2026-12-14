@@ -49,16 +49,16 @@ export function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#E4DFD5] bg-white">
-          <ShoppingBag className="h-6 w-6 text-[#6B665C]" />
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#DFE3DA] bg-white">
+          <ShoppingBag className="h-6 w-6 text-[#5E6B61]" />
         </div>
-        <h1 className="font-serif text-3xl text-[#1C1B18]">Your cart is empty</h1>
-        <p className="mt-2 text-sm text-[#6B665C]">
+        <h1 className="font-serif text-3xl text-[#1A221D]">Your cart is empty</h1>
+        <p className="mt-2 text-sm text-[#5E6B61]">
           Add workspace hardware to your cart before proceeding to simulated checkout.
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#1C1B18] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A85A34]"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#1A221D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#2F5D4A]"
         >
           <ArrowLeft className="h-4 w-4" />
           Browse Catalog
@@ -146,16 +146,16 @@ export function CheckoutPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         to="/"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B665C] hover:text-[#1C1B18]"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E6B61] hover:text-[#1A221D]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Catalog
       </Link>
 
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-serif text-3xl text-[#1C1B18] sm:text-4xl">Simulated Checkout</h1>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFECE5] px-3 py-1 text-xs font-medium text-[#6B665C]">
-          <Lock className="h-3.5 w-3.5 text-[#A85A34]" />
+        <h1 className="font-serif text-3xl text-[#1A221D] sm:text-4xl">Simulated Checkout</h1>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAECE5] px-3 py-1 text-xs font-medium text-[#5E6B61]">
+          <Lock className="h-3.5 w-3.5 text-[#2F5D4A]" />
           Portfolio Demo — No real charge
         </span>
       </div>
@@ -199,11 +199,11 @@ export function CheckoutPage() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-7">
-          <div className="rounded-2xl border border-[#E4DFD5] bg-white p-6">
-            <h2 className="text-base font-semibold text-[#1C1B18]">Contact &amp; Shipping</h2>
+          <div className="rounded-2xl border border-[#DFE3DA] bg-white p-6">
+            <h2 className="text-base font-semibold text-[#1A221D]">Contact &amp; Shipping</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="customerName" className="block text-xs font-semibold text-[#1C1B18]">
+                <label htmlFor="customerName" className="block text-xs font-semibold text-[#1A221D]">
                   Full name
                 </label>
                 <input
@@ -213,7 +213,7 @@ export function CheckoutPage() {
                   value={form.customerName}
                   onChange={(e) => updateField('customerName', e.target.value)}
                   placeholder="Jordan Vance"
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] px-3.5 py-2.5 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
                 />
                 {fieldErrors.customerName && (
                   <p className="mt-1 text-xs text-red-700">{fieldErrors.customerName}</p>
@@ -221,7 +221,7 @@ export function CheckoutPage() {
               </div>
 
               <div>
-                <label htmlFor="customerEmail" className="block text-xs font-semibold text-[#1C1B18]">
+                <label htmlFor="customerEmail" className="block text-xs font-semibold text-[#1A221D]">
                   Email address
                 </label>
                 <input
@@ -231,7 +231,7 @@ export function CheckoutPage() {
                   value={form.customerEmail}
                   onChange={(e) => updateField('customerEmail', e.target.value)}
                   placeholder="jordan@example.com"
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] px-3.5 py-2.5 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
                 />
                 {fieldErrors.customerEmail && (
                   <p className="mt-1 text-xs text-red-700">{fieldErrors.customerEmail}</p>
@@ -239,7 +239,7 @@ export function CheckoutPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="shippingAddress" className="block text-xs font-semibold text-[#1C1B18]">
+                <label htmlFor="shippingAddress" className="block text-xs font-semibold text-[#1A221D]">
                   Street address
                 </label>
                 <input
@@ -249,7 +249,7 @@ export function CheckoutPage() {
                   value={form.shippingAddress}
                   onChange={(e) => updateField('shippingAddress', e.target.value)}
                   placeholder="304 Alder Lane, Apt 4B"
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] px-3.5 py-2.5 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
                 />
                 {fieldErrors.shippingAddress && (
                   <p className="mt-1 text-xs text-red-700">{fieldErrors.shippingAddress}</p>
@@ -257,7 +257,7 @@ export function CheckoutPage() {
               </div>
 
               <div>
-                <label htmlFor="shippingCity" className="block text-xs font-semibold text-[#1C1B18]">
+                <label htmlFor="shippingCity" className="block text-xs font-semibold text-[#1A221D]">
                   City
                 </label>
                 <input
@@ -267,7 +267,7 @@ export function CheckoutPage() {
                   value={form.shippingCity}
                   onChange={(e) => updateField('shippingCity', e.target.value)}
                   placeholder="Portland"
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] px-3.5 py-2.5 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
                 />
                 {fieldErrors.shippingCity && (
                   <p className="mt-1 text-xs text-red-700">{fieldErrors.shippingCity}</p>
@@ -275,7 +275,7 @@ export function CheckoutPage() {
               </div>
 
               <div>
-                <label htmlFor="shippingPostalCode" className="block text-xs font-semibold text-[#1C1B18]">
+                <label htmlFor="shippingPostalCode" className="block text-xs font-semibold text-[#1A221D]">
                   Postal code
                 </label>
                 <input
@@ -285,7 +285,7 @@ export function CheckoutPage() {
                   value={form.shippingPostalCode}
                   onChange={(e) => updateField('shippingPostalCode', e.target.value)}
                   placeholder="97205"
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] px-3.5 py-2.5 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
                 />
                 {fieldErrors.shippingPostalCode && (
                   <p className="mt-1 text-xs text-red-700">{fieldErrors.shippingPostalCode}</p>
@@ -293,7 +293,7 @@ export function CheckoutPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="shippingCountry" className="block text-xs font-semibold text-[#1C1B18]">
+                <label htmlFor="shippingCountry" className="block text-xs font-semibold text-[#1A221D]">
                   Country
                 </label>
                 <input
@@ -302,7 +302,7 @@ export function CheckoutPage() {
                   required
                   value={form.shippingCountry}
                   onChange={(e) => updateField('shippingCountry', e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] px-3.5 py-2.5 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
                 />
                 {fieldErrors.shippingCountry && (
                   <p className="mt-1 text-xs text-red-700">{fieldErrors.shippingCountry}</p>
@@ -310,8 +310,8 @@ export function CheckoutPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="notes" className="block text-xs font-semibold text-[#1C1B18]">
-                  Delivery notes <span className="font-normal text-[#6B665C]">(optional)</span>
+                <label htmlFor="notes" className="block text-xs font-semibold text-[#1A221D]">
+                  Delivery notes <span className="font-normal text-[#5E6B61]">(optional)</span>
                 </label>
                 <textarea
                   id="notes"
@@ -320,7 +320,7 @@ export function CheckoutPage() {
                   value={form.notes}
                   onChange={(e) => updateField('notes', e.target.value)}
                   placeholder="Gate code, lobby drop-off, etc."
-                  className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#DFE3DA] bg-[#F4F5F0] px-3.5 py-2.5 text-sm focus:border-[#2F5D4A] focus:bg-white focus:outline-none"
                 />
                 {fieldErrors.notes && (
                   <p className="mt-1 text-xs text-red-700">{fieldErrors.notes}</p>
@@ -329,9 +329,9 @@ export function CheckoutPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E4DFD5] bg-white p-6">
-            <h2 className="text-base font-semibold text-[#1C1B18]">Simulated Payment Method</h2>
-            <p className="mt-1 text-xs text-[#6B665C]">
+          <div className="rounded-2xl border border-[#DFE3DA] bg-white p-6">
+            <h2 className="text-base font-semibold text-[#1A221D]">Simulated Payment Method</h2>
+            <p className="mt-1 text-xs text-[#5E6B61]">
               Simulated checkout — no payment details are collected or charged.
             </p>
             <div className="mt-4 space-y-3">
@@ -343,8 +343,8 @@ export function CheckoutPage() {
                     key={option.value}
                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${
                       selected
-                        ? 'border-[#A85A34] bg-[#A85A34]/5'
-                        : 'border-[#E4DFD5] bg-[#F7F5F0]/50 hover:border-[#C9C1B4]'
+                        ? 'border-[#2F5D4A] bg-[#2F5D4A]/5'
+                        : 'border-[#DFE3DA] bg-[#F4F5F0]/50 hover:border-[#C9C1B4]'
                     }`}
                   >
                     <input
@@ -353,12 +353,12 @@ export function CheckoutPage() {
                       value={option.value}
                       checked={selected}
                       onChange={() => updateField('paymentMethod', option.value)}
-                      className="mt-1 accent-[#A85A34]"
+                      className="mt-1 accent-[#2F5D4A]"
                     />
-                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#A85A34]" />
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#2F5D4A]" />
                     <div>
-                      <p className="text-sm font-semibold text-[#1C1B18]">{option.label}</p>
-                      <p className="text-xs text-[#6B665C]">{option.hint}</p>
+                      <p className="text-sm font-semibold text-[#1A221D]">{option.label}</p>
+                      <p className="text-xs text-[#5E6B61]">{option.hint}</p>
                     </div>
                   </label>
                 );
@@ -369,7 +369,7 @@ export function CheckoutPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[#A85A34] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#8C4726] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full rounded-xl bg-[#2F5D4A] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#234738] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {submitting
               ? 'Processing Simulated Order...'
@@ -378,39 +378,39 @@ export function CheckoutPage() {
         </form>
 
         <aside className="lg:col-span-5">
-          <div className="sticky top-24 rounded-2xl border border-[#E4DFD5] bg-white p-6">
-            <h2 className="text-base font-semibold text-[#1C1B18]">Order Summary</h2>
+          <div className="sticky top-24 rounded-2xl border border-[#DFE3DA] bg-white p-6">
+            <h2 className="text-base font-semibold text-[#1A221D]">Order Summary</h2>
 
-            <ul className="mt-4 divide-y divide-[#EFECE5]">
+            <ul className="mt-4 divide-y divide-[#EAECE5]">
               {items.map((item) => (
                 <li key={item.productId} className="flex items-center gap-3.5 py-3">
                   <img
                     src={item.imageUrl}
                     alt={item.name}
-                    className="h-14 w-14 shrink-0 rounded-lg border border-[#EFECE5] bg-[#F5F2EB] object-cover"
+                    className="h-14 w-14 shrink-0 rounded-lg border border-[#EAECE5] bg-[#EFF1EB] object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[#1C1B18]">{item.name}</p>
-                    <p className="font-mono text-xs text-[#6B665C]">
+                    <p className="truncate text-sm font-medium text-[#1A221D]">{item.name}</p>
+                    <p className="font-mono text-xs text-[#5E6B61]">
                       Qty {item.quantity} × {formatCents(item.priceCents)}
                     </p>
                   </div>
-                  <p className="font-mono text-sm font-semibold text-[#1C1B18] tabular-nums">
+                  <p className="font-mono text-sm font-semibold text-[#1A221D] tabular-nums">
                     {formatCents(item.priceCents * item.quantity)}
                   </p>
                 </li>
               ))}
             </ul>
 
-            <dl className="mt-4 space-y-2.5 border-t border-[#E4DFD5] pt-4 text-sm">
+            <dl className="mt-4 space-y-2.5 border-t border-[#DFE3DA] pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-[#6B665C]">Subtotal</dt>
+                <dt className="text-[#5E6B61]">Subtotal</dt>
                 <dd data-testid="summary-subtotal" className="font-mono font-medium tabular-nums">
                   {formatCents(subtotalCents)}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#6B665C]">Shipping</dt>
+                <dt className="text-[#5E6B61]">Shipping</dt>
                 <dd data-testid="summary-shipping" className="font-mono font-medium tabular-nums">
                   {shippingCents === 0 ? (
                     <span className="text-emerald-700">Free</span>
@@ -420,12 +420,12 @@ export function CheckoutPage() {
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#6B665C]">Estimated Tax (8%)</dt>
+                <dt className="text-[#5E6B61]">Estimated Tax (8%)</dt>
                 <dd data-testid="summary-tax" className="font-mono font-medium tabular-nums">
                   {formatCents(taxCents)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#E4DFD5] pt-3 text-base font-semibold">
+              <div className="flex justify-between border-t border-[#DFE3DA] pt-3 text-base font-semibold">
                 <dt>Total</dt>
                 <dd data-testid="summary-total" className="font-mono tabular-nums">
                   {formatCents(totalCents)}
