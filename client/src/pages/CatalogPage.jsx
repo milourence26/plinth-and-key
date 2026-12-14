@@ -92,11 +92,6 @@ export function CatalogPage() {
   return (
     <div>
       <section className="relative overflow-hidden border-b border-[#E4DFD5] bg-gradient-to-b from-white via-[#FAF8F4] to-[#F7F5F0]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#A85A34]/8 blur-3xl"
-        />
-
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-16">
           <div className="lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#E4DFD5] bg-white px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#A85A34] shadow-2xs">

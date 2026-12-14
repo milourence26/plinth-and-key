@@ -55,7 +55,7 @@ export function OrderDetailDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="animate-fade-in fixed inset-0 bg-[#1C1B18]/40 backdrop-blur-xs"
+        className="animate-fade-in fixed inset-0 bg-[#1C1B18]/40"
         onClick={onClose}
         aria-hidden="true"
       />
