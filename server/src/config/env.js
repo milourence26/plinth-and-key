@@ -3,9 +3,16 @@ export function parseDbConfig(env = process.env) {
 
   if (env.DATABASE_URL && env.DATABASE_URL.trim() !== '') {
     const parsed = new URL(env.DATABASE_URL.trim());
+    const sslMode = (
+      parsed.searchParams.get('sslmode') ||
+      parsed.searchParams.get('ssl-mode') ||
+      ''
+    ).toLowerCase();
     const urlSsl =
       parsed.searchParams.get('ssl') === 'true' ||
-      parsed.searchParams.get('sslmode') === 'REQUIRED';
+      sslMode === 'required' ||
+      sslMode === 'verify_ca' ||
+      sslMode === 'verify_identity';
 
     return {
       host: parsed.hostname || '127.0.0.1',

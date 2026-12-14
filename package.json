@@ -2,6 +2,7 @@
   "name": "plinth-and-key",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Plinth & Key — Full-stack E-Commerce Shopping Platform (React, Node.js, Express, MySQL)",
   "scripts": {
     "dev:server": "npm --prefix server run dev",

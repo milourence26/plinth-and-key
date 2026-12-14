@@ -108,3 +108,20 @@ npm run test:server
 npm run test:client
 npm run build
 ```
+
+---
+
+## Deploying Online (Vercel + Cloud MySQL)
+
+This repository is pre-configured to deploy **both** the React storefront and the Express `/api/*` backend inside a single Vercel project via [vercel.json](./vercel.json) and [api/index.js](./api/index.js):
+
+1. **Provision a free Cloud MySQL database** on [Aiven](https://aiven.io) or [TiDB Cloud](https://tidbcloud.com) and copy its connection string (`DATABASE_URL`).
+2. **Seed the cloud database once** by setting `DATABASE_URL` and `DB_SSL=true` in `server/.env` and running:
+   ```bash
+   npm run db:setup
+   ```
+3. **Push to GitHub** and import the repository into **Vercel** with environment variables:
+   - `DATABASE_URL` = your cloud MySQL connection string
+   - `DB_SSL` = `true`
+   - `CORS_ORIGIN` = your deployed Vercel URL (optional when same-origin)
+
