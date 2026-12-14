@@ -1,10 +1,19 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout.jsx';
 import { CatalogPage } from './pages/CatalogPage.jsx';
 import { ProductDetailPage } from './pages/ProductDetailPage.jsx';
 import { CheckoutPage } from './pages/CheckoutPage.jsx';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage.jsx';
 import { OrderManagementPage } from './pages/OrderManagementPage.jsx';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+  return null;
+}
 
 function NotFoundPage() {
   return (
@@ -13,7 +22,7 @@ function NotFoundPage() {
       <h1 className="mt-2 font-serif text-4xl text-[#1C1B18]">Page not found</h1>
       <Link
         to="/"
-        className="mt-6 inline-block rounded-lg bg-[#1C1B18] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A85A34]"
+        className="mt-6 inline-block rounded-full bg-[#1C1B18] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A85A34]"
       >
         Return to Store
       </Link>
@@ -23,16 +32,19 @@ function NotFoundPage() {
 
 export function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<CatalogPage />} />
-        <Route path="/products/:slug" element={<ProductDetailPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/orders/:orderNumber" element={<OrderConfirmationPage />} />
-        <Route path="/admin/orders" element={<OrderManagementPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/products/:slug" element={<ProductDetailPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/orders/:orderNumber" element={<OrderConfirmationPage />} />
+          <Route path="/admin/orders" element={<OrderManagementPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
 

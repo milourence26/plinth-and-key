@@ -113,13 +113,13 @@ export function ProductDetailPage() {
         <span className="truncate font-medium text-[#1C1B18]">{product.name}</span>
       </nav>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-12">
+      <div className="animate-fade-in mt-6 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-2xl border border-[#E4DFD5] bg-[#F5F2EB]">
+          <div className="group overflow-hidden rounded-3xl border border-[#E4DFD5] bg-[#F3EFE7] shadow-sm">
             <img
               src={product.imageUrl}
               alt={product.name}
-              className="aspect-square w-full object-cover"
+              className="aspect-square w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
           </div>
         </div>
@@ -146,13 +146,13 @@ export function ProductDetailPage() {
           <p className="mt-5 text-sm leading-relaxed text-[#3D3A34]">{product.description}</p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center rounded-lg border border-[#E4DFD5] bg-white">
+            <div className="inline-flex items-center rounded-full border border-[#E4DFD5] bg-white p-1 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 disabled={quantity <= 1 || product.stockQty <= 0}
                 aria-label="Decrease quantity"
-                className="p-3 text-[#1C1B18] hover:bg-[#F7F5F0] rounded-l-lg disabled:opacity-40 cursor-pointer"
+                className="rounded-full p-2.5 text-[#1C1B18] transition-colors hover:bg-[#F7F5F0] disabled:opacity-40 cursor-pointer"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -167,7 +167,7 @@ export function ProductDetailPage() {
                 onClick={() => setQuantity((q) => Math.min(maxSelectable, q + 1))}
                 disabled={quantity >= maxSelectable || product.stockQty <= 0}
                 aria-label="Increase quantity"
-                className="p-3 text-[#1C1B18] hover:bg-[#F7F5F0] rounded-r-lg disabled:opacity-40 cursor-pointer"
+                className="rounded-full p-2.5 text-[#1C1B18] transition-colors hover:bg-[#F7F5F0] disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -177,7 +177,7 @@ export function ProductDetailPage() {
               type="button"
               onClick={handleAddToCart}
               disabled={product.stockQty <= 0}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#A85A34] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#8C4726] disabled:bg-[#EFECE5] disabled:text-[#6B665C] disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#A85A34] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#8C4726] hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#EFECE5] disabled:text-[#6B665C] disabled:shadow-none cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4" />
               {product.stockQty <= 0 ? 'Currently Out of Stock' : 'Add to Cart'}

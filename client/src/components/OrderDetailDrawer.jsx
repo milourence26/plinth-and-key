@@ -36,11 +36,16 @@ export function OrderDetailDrawer({
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -50,7 +55,7 @@ export function OrderDetailDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="fixed inset-0 bg-[#1C1B18]/45 backdrop-blur-[2px]"
+        className="animate-fade-in fixed inset-0 bg-[#1C1B18]/40 backdrop-blur-xs"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -59,7 +64,7 @@ export function OrderDetailDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Order details"
-        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-[#E4DFD5] bg-[#F7F5F0] shadow-2xl"
+        className="animate-drawer-in relative z-10 flex h-full w-full max-w-lg flex-col border-l border-[#E4DFD5] bg-[#F7F5F0] shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-[#E4DFD5] bg-white px-6 py-4">
           <div>
