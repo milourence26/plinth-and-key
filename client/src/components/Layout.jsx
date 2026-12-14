@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { CartDrawer } from './CartDrawer.jsx';
 import { ToastViewport } from './ToastViewport.jsx';
-import { BrandMark } from './BrandMark.jsx';
+import { BrandMark, BrandWordmark } from './BrandMark.jsx';
 
 const STACK_BADGES = ['React', 'Node.js', 'Express', 'MySQL'];
 
@@ -40,16 +40,13 @@ export function Layout() {
 
       <header className="sticky top-0 z-30 border-b border-[#DFE3DA]/80 bg-[#F4F5F0]/85 backdrop-blur-xl transition-colors">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
-          <Link to="/" className="group flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <BrandMark className="h-7 w-7 shrink-0 rounded-lg shadow-2xs transition-transform duration-200 group-hover:scale-105 sm:h-8 sm:w-8" />
-            <span className="flex items-baseline gap-2.5">
-              <span className="font-serif text-lg leading-none tracking-tight text-[#1A221D] whitespace-nowrap transition-colors duration-200 group-hover:text-[#2F5D4A] sm:text-[24px]">
-                Plinth &amp; Key
-              </span>
-              <span className="hidden lg:inline-block font-mono text-[10px] uppercase tracking-[0.22em] text-[#5E6B61] whitespace-nowrap">
-                Desk Studio
-              </span>
-            </span>
+          <Link
+            to="/"
+            aria-label="Plinth & Key"
+            className="group flex shrink-0 items-center gap-2 sm:gap-2.5"
+          >
+            <BrandMark className="h-7 w-7 rounded-lg shadow-2xs transition-transform duration-200 group-hover:scale-105 sm:h-8 sm:w-8" />
+            <BrandWordmark />
           </Link>
 
           <nav aria-label="Main navigation" className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -150,10 +147,10 @@ export function Layout() {
       <footer className="mt-20 border-t border-[#DFE3DA] bg-white/90">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="max-w-md">
-            <div className="flex items-center gap-2.5">
-              <BrandMark className="h-7 w-7 shrink-0 rounded-lg" />
-              <p className="font-serif text-xl text-[#1A221D]">Plinth &amp; Key</p>
-            </div>
+            <Link to="/" aria-label="Plinth & Key" className="group inline-flex items-center gap-2.5">
+              <BrandMark className="h-7 w-7 rounded-lg" />
+              <BrandWordmark size="sm" />
+            </Link>
             <p className="mt-1 text-xs leading-relaxed text-[#5E6B61]">
               Thoughtful objects for calmer desks. Designed and engineered as an original full-stack
               portfolio showcase.
