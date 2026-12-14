@@ -148,28 +148,28 @@ export function LoginPage() {
           </h2>
 
           <div className="my-4">
-            <div className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#27342C]">
-              <img
-                key={activeSlide.image}
-                src={activeSlide.image}
-                alt={`${activeSlide.title} studio preview`}
-                className="animate-fade-in h-40 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1A221D]/90 via-[#1A221D]/40 to-transparent p-3">
-                <div className="flex items-end justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white">{activeSlide.title}</p>
-                    <p className="truncate font-mono text-[10px] text-[#DCE3DC]">
-                      {activeSlide.subtitle}
-                    </p>
-                  </div>
-                  <Link
-                    to={`/products/${activeSlide.slug}`}
-                    className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm transition hover:bg-white hover:text-[#1A221D]"
-                  >
-                    View
-                  </Link>
+            <div className="group overflow-hidden rounded-xl border border-white/10 bg-[#243028]">
+              <div className="overflow-hidden bg-[#EFECE5]">
+                <img
+                  key={activeSlide.image}
+                  src={activeSlide.image}
+                  alt={`${activeSlide.title} studio preview`}
+                  className="animate-fade-in h-44 w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#243028] px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-white">{activeSlide.title}</p>
+                  <p className="truncate font-mono text-[10px] text-[#DCE3DC]">
+                    {activeSlide.subtitle}
+                  </p>
                 </div>
+                <Link
+                  to={`/products/${activeSlide.slug}`}
+                  className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-medium text-white transition hover:bg-white hover:text-[#1A221D]"
+                >
+                  View
+                </Link>
               </div>
             </div>
 
