@@ -94,12 +94,7 @@ export function CatalogPage() {
       <section className="relative overflow-hidden border-b border-[#DFE3DA] bg-gradient-to-b from-white via-[#F8F9F5] to-[#F4F5F0]">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-16">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#DFE3DA] bg-white px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#2F5D4A] shadow-2xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#B57B45]" />
-              Collection 01 · Studio Objects
-            </span>
-
-            <h1 className="mt-5 font-serif text-4xl leading-[1.06] tracking-tight text-[#1A221D] sm:text-5xl lg:text-[58px]">
+            <h1 className="font-serif text-4xl leading-[1.06] tracking-tight text-[#1A221D] sm:text-5xl lg:text-[56px]">
               Thoughtful instruments for calmer, unhurried work.
             </h1>
 
