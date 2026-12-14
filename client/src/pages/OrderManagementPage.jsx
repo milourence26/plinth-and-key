@@ -1,0 +1,327 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ChevronRight, RefreshCw, Search, X } from 'lucide-react';
+import { api } from '../lib/api.js';
+import { formatCents, formatDate } from '../lib/format.js';
+import { StatusBadge } from '../components/StatusBadge.jsx';
+import { OrderDetailDrawer } from '../components/OrderDetailDrawer.jsx';
+
+const STATUS_TABS = [
+  { value: '', label: 'All' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'paid', label: 'Paid' },
+  { value: 'processing', label: 'Processing' },
+  { value: 'shipped', label: 'Shipped' },
+  { value: 'delivered', label: 'Delivered' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
+
+export function OrderManagementPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const highlightedOrder = searchParams.get('highlight');
+
+  const [orders, setOrders] = useState([]);
+  const [summary, setSummary] = useState({
+    totalOrders: 0,
+    grossRevenueCents: 0,
+    countsByStatus: {
+      pending: 0,
+      paid: 0,
+      processing: 0,
+      shipped: 0,
+      delivered: 0,
+      cancelled: 0,
+    },
+  });
+  const [statusFilter, setStatusFilter] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
+
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [drawerLoading, setDrawerLoading] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [drawerError, setDrawerError] = useState(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchInput.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+
+    api
+      .getOrders({ status: statusFilter, search: debouncedSearch })
+      .then((data) => {
+        if (!active) return;
+        setOrders(data.orders || []);
+        if (data.summary) setSummary(data.summary);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err.message || 'Unable to load orders.');
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [statusFilter, debouncedSearch, reloadNonce]);
+
+  const openOrderDetail = async (orderNumber) => {
+    setDrawerLoading(true);
+    setDrawerError(null);
+    try {
+      const data = await api.getOrder(orderNumber);
+      setSelectedOrder(data.order);
+    } catch (err) {
+      setDrawerError(err.message || 'Could not load order details.');
+    } finally {
+      setDrawerLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!highlightedOrder) return;
+    openOrderDetail(highlightedOrder);
+  }, [highlightedOrder]);
+
+  const closeDrawer = () => {
+    setSelectedOrder(null);
+    setDrawerLoading(false);
+    setDrawerError(null);
+    if (highlightedOrder) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('highlight');
+      setSearchParams(next, { replace: true });
+    }
+  };
+
+  const handleTransition = async (orderNumber, nextStatus) => {
+    setUpdatingStatus(true);
+    setDrawerError(null);
+    try {
+      const data = await api.updateOrderStatus(orderNumber, nextStatus);
+      setSelectedOrder(data.order);
+      setReloadNonce((n) => n + 1);
+    } catch (err) {
+      setDrawerError(err.message || 'Status update failed.');
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const inFulfillmentCount =
+    (summary.countsByStatus?.paid || 0) +
+    (summary.countsByStatus?.processing || 0) +
+    (summary.countsByStatus?.shipped || 0);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A85A34]">
+            Live MySQL Order Operations
+          </p>
+          <h1 className="mt-1 font-serif text-3xl text-[#1C1B18] sm:text-4xl">Order Management</h1>
+          <p className="mt-1 text-sm text-[#6B665C]">
+            Inspect placed orders, advance fulfillment statuses, or cancel pre-shipped orders to
+            restock inventory automatically.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setReloadNonce((n) => n + 1)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4DFD5] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1B18] hover:bg-[#EFECE5] cursor-pointer"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Refresh
+        </button>
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+            Total Orders
+          </p>
+          <p
+            data-testid="kpi-total-orders"
+            className="mt-2 font-mono text-2xl font-semibold text-[#1C1B18] tabular-nums"
+          >
+            {summary.totalOrders}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+            Gross Revenue
+          </p>
+          <p
+            data-testid="kpi-gross-revenue"
+            className="mt-2 font-mono text-2xl font-semibold text-[#1C1B18] tabular-nums"
+          >
+            {formatCents(summary.grossRevenueCents)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">Pending</p>
+          <p
+            data-testid="kpi-pending"
+            className="mt-2 font-mono text-2xl font-semibold text-amber-800 tabular-nums"
+          >
+            {summary.countsByStatus?.pending || 0}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#E4DFD5] bg-white p-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+            In Fulfillment
+          </p>
+          <p
+            data-testid="kpi-in-fulfillment"
+            className="mt-2 font-mono text-2xl font-semibold text-[#A85A34] tabular-nums"
+          >
+            {inFulfillmentCount}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-[#E4DFD5] bg-white p-4 sm:p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {STATUS_TABS.map((tab) => {
+              const active = statusFilter === tab.value;
+              const count =
+                tab.value === ''
+                  ? summary.totalOrders
+                  : summary.countsByStatus?.[tab.value] || 0;
+              return (
+                <button
+                  key={tab.value || 'all'}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.value)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    active
+                      ? 'bg-[#1C1B18] text-white'
+                      : 'bg-[#F7F5F0] text-[#6B665C] hover:bg-[#EFECE5] hover:text-[#1C1B18]'
+                  }`}
+                >
+                  {tab.label} <span className="font-mono opacity-75">({count})</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full lg:w-72">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B665C]" />
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search order #, customer, email..."
+              aria-label="Search orders"
+              className="w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] py-2 pl-9 pr-8 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => setSearchInput('')}
+                aria-label="Clear order search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B665C] hover:text-[#1C1B18] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          {error}
+        </div>
+      )}
+
+      <div className="mt-6 overflow-hidden rounded-2xl border border-[#E4DFD5] bg-white">
+        {loading ? (
+          <div className="p-10 text-center text-sm text-[#6B665C]">Loading orders...</div>
+        ) : orders.length === 0 ? (
+          <div className="p-12 text-center">
+            <p className="font-serif text-2xl text-[#1C1B18]">No orders match this filter</p>
+            <p className="mt-1 text-sm text-[#6B665C]">
+              Try switching status tabs or place a new order from the storefront.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[#E4DFD5] bg-[#F7F5F0] font-mono text-[11px] uppercase tracking-wider text-[#6B665C]">
+                <tr>
+                  <th className="px-5 py-3.5">Order #</th>
+                  <th className="px-5 py-3.5">Customer</th>
+                  <th className="px-5 py-3.5">Date</th>
+                  <th className="px-5 py-3.5">Items</th>
+                  <th className="px-5 py-3.5">Total</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EFECE5]">
+                {orders.map((order) => (
+                  <tr
+                    key={order.orderNumber}
+                    className="transition hover:bg-[#F7F5F0]/70"
+                  >
+                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs font-semibold text-[#1C1B18]">
+                      {order.orderNumber}
+                    </td>
+                    <td className="px-5 py-4">
+                      <p className="font-medium text-[#1C1B18]">{order.customerName}</p>
+                      <p className="text-xs text-[#6B665C]">{order.customerEmail}</p>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-xs text-[#6B665C]">
+                      {formatDate(order.createdAt)}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#1C1B18] tabular-nums">
+                      {order.itemCount ?? '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 font-mono text-sm font-semibold text-[#1C1B18] tabular-nums">
+                      {formatCents(order.totalCents)}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4">
+                      <StatusBadge status={order.status} />
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => openOrderDetail(order.orderNumber)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E4DFD5] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1B18] transition hover:border-[#A85A34] hover:text-[#A85A34] cursor-pointer"
+                      >
+                        Inspect
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <OrderDetailDrawer
+        order={selectedOrder}
+        loading={drawerLoading}
+        updating={updatingStatus}
+        error={drawerError}
+        onClose={closeDrawer}
+        onTransition={handleTransition}
+      />
+    </div>
+  );
+}
