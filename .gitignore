@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.env
+server/.env
+client/.env
+.superpowers/
+.DS_Store
+Thumbs.db
+*.log
