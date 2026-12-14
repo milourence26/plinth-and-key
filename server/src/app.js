@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { createHealthRouter } from './routes/health.js';
+import { createCatalogRouter } from './routes/catalog.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 export function createApp(pool, { corsOrigin = '*' } = {}) {
@@ -10,6 +11,7 @@ export function createApp(pool, { corsOrigin = '*' } = {}) {
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/health', createHealthRouter(pool));
+  app.use('/api', createCatalogRouter(pool));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
