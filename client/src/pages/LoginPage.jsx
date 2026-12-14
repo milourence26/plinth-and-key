@@ -147,7 +147,7 @@ export function LoginPage() {
             {activeSlide.quote}
           </h2>
 
-          <div>
+          <div className="mx-auto w-full max-w-[220px]">
             <div className="group overflow-hidden rounded-2xl border border-white/10 bg-[#243028] shadow-md">
               <div className="aspect-square w-full overflow-hidden">
                 <img
@@ -157,7 +157,7 @@ export function LoginPage() {
                   className="animate-fade-in h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#243028] px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#243028] px-3 py-2">
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-white">{activeSlide.title}</p>
                   <p className="truncate font-mono text-[10px] text-[#DCE3DC]">
@@ -166,14 +166,14 @@ export function LoginPage() {
                 </div>
                 <Link
                   to={`/products/${activeSlide.slug}`}
-                  className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-medium text-white transition hover:bg-white hover:text-[#1A221D]"
+                  className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white transition hover:bg-white hover:text-[#1A221D]"
                 >
                   View
                 </Link>
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between">
+            <div className="mt-2.5 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 {SHOWCASE_SLIDES.map((slide, idx) => (
                   <button
@@ -220,6 +220,10 @@ export function LoginPage() {
               </div>
             </div>
           </div>
+
+          <p className="border-t border-white/10 pt-3 text-[11px] leading-relaxed text-[#B6C2B9]">
+            Sign in to pre-fill simulated checkout, or browse and manage orders freely as a guest.
+          </p>
         </div>
 
         {/* Right Normal-Size Form Panel (sits first above fold on mobile) */}
