@@ -1,11 +1,11 @@
 import { AppError } from '../middleware/errorHandler.js';
 
-const SORT_MAP = {
+const SORT_MAP = Object.assign(Object.create(null), {
   featured: 'p.featured DESC, p.id ASC',
   price_asc: 'p.price_cents ASC, p.id ASC',
   price_desc: 'p.price_cents DESC, p.id ASC',
   newest: 'p.created_at DESC, p.id DESC',
-};
+});
 
 export function escapeLikePattern(value) {
   return String(value).replace(/[\\%_]/g, (ch) => `\\${ch}`);
@@ -87,7 +87,10 @@ export async function listProducts(pool, filters = {}) {
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-  const orderBy = SORT_MAP[filters.sort] || SORT_MAP.featured;
+  const sortKey = typeof filters.sort === 'string' && Object.hasOwn(SORT_MAP, filters.sort)
+    ? filters.sort
+    : 'featured';
+  const orderBy = SORT_MAP[sortKey];
 
   const [rows] = await pool.query(
     `

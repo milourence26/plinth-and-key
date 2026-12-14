@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CreditCard, Landmark, Lock, ShoppingBag } from 'lucide-react';
 import {
@@ -41,6 +41,7 @@ export function CheckoutPage() {
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [shortages, setShortages] = useState([]);
@@ -89,8 +90,9 @@ export function CheckoutPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submittingRef.current || submitting) return;
 
+    submittingRef.current = true;
     setSubmitting(true);
     setErrorMessage(null);
     setFieldErrors({});
@@ -113,6 +115,18 @@ export function CheckoutPage() {
       if (err.code === 'INSUFFICIENT_STOCK' && Array.isArray(err.details)) {
         setShortages(err.details);
         setErrorMessage(err.message);
+      } else if (err.code === 'PRODUCT_NOT_FOUND' && Array.isArray(err.details)) {
+        const mappedShortages = err.details.map((d) => {
+          const cartItem = items.find((i) => i.productId === Number(d.productId));
+          return {
+            productId: Number(d.productId),
+            productName: cartItem?.name || `Product #${d.productId}`,
+            requested: cartItem?.quantity || 1,
+            available: 0,
+          };
+        });
+        setShortages(mappedShortages);
+        setErrorMessage(err.message);
       } else if (err.code === 'VALIDATION_ERROR' && Array.isArray(err.details)) {
         const mapped = {};
         for (const issue of err.details) {
@@ -123,6 +137,7 @@ export function CheckoutPage() {
       } else {
         setErrorMessage(err.message || 'Checkout failed. Please try again.');
       }
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -254,6 +269,9 @@ export function CheckoutPage() {
                   placeholder="Portland"
                   className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
                 />
+                {fieldErrors.shippingCity && (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.shippingCity}</p>
+                )}
               </div>
 
               <div>
@@ -269,6 +287,9 @@ export function CheckoutPage() {
                   placeholder="97205"
                   className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
                 />
+                {fieldErrors.shippingPostalCode && (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.shippingPostalCode}</p>
+                )}
               </div>
 
               <div className="sm:col-span-2">
@@ -283,6 +304,9 @@ export function CheckoutPage() {
                   onChange={(e) => updateField('shippingCountry', e.target.value)}
                   className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
                 />
+                {fieldErrors.shippingCountry && (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.shippingCountry}</p>
+                )}
               </div>
 
               <div className="sm:col-span-2">
@@ -292,11 +316,15 @@ export function CheckoutPage() {
                 <textarea
                   id="notes"
                   rows={2}
+                  maxLength={500}
                   value={form.notes}
                   onChange={(e) => updateField('notes', e.target.value)}
                   placeholder="Gate code, lobby drop-off, etc."
                   className="mt-1.5 w-full rounded-lg border border-[#E4DFD5] bg-[#F7F5F0] px-3.5 py-2.5 text-sm focus:border-[#A85A34] focus:bg-white focus:outline-none"
                 />
+                {fieldErrors.notes && (
+                  <p className="mt-1 text-xs text-red-700">{fieldErrors.notes}</p>
+                )}
               </div>
             </div>
           </div>

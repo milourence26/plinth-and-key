@@ -32,16 +32,18 @@ export function OrderDetailDrawer({
   onClose,
   onTransition,
 }) {
+  const isOpen = Boolean(order || loading || error);
+
   useEffect(() => {
-    if (!order && !loading) return undefined;
+    if (!isOpen) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [order, loading, onClose]);
+  }, [isOpen, onClose]);
 
-  if (!order && !loading) return null;
+  if (!isOpen) return null;
 
   const actions = order ? NEXT_ACTIONS[order.status] || [] : [];
 
@@ -65,7 +67,7 @@ export function OrderDetailDrawer({
               Order Record
             </p>
             <h2 className="font-mono text-base font-semibold text-[#1C1B18]">
-              {order ? order.orderNumber : 'Loading...'}
+              {order ? order.orderNumber : loading ? 'Loading...' : 'Order Unavailable'}
             </h2>
           </div>
           <button
@@ -79,8 +81,12 @@ export function OrderDetailDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          {loading || !order ? (
+          {loading ? (
             <p className="py-12 text-center text-sm text-[#6B665C]">Loading order details...</p>
+          ) : !order ? (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-800">
+              {error || 'Order details could not be loaded.'}
+            </div>
           ) : (
             <div className="space-y-5">
               <div className="flex items-center justify-between rounded-xl border border-[#E4DFD5] bg-white p-4">

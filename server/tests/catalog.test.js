@@ -95,6 +95,20 @@ describe('Catalog REST endpoints', () => {
     expect(params).toContain('%100\\%\\_desk%');
   });
 
+  it('GET /api/products ignores Object.prototype keys like toString and constructor in sort param', async () => {
+    for (const protoSort of ['toString', 'constructor', 'valueOf', 'hasOwnProperty']) {
+      const pool = { query: vi.fn().mockResolvedValue([[]]) };
+      const res = await request(createApp(pool))
+        .get('/api/products')
+        .query({ sort: protoSort });
+
+      expect(res.status).toBe(200);
+      const [sql] = pool.query.mock.calls[0];
+      expect(sql).not.toMatch(/native code/i);
+      expect(sql).toMatch(/ORDER BY p\.featured DESC, p\.id ASC/i);
+    }
+  });
+
   it('GET /api/products/:slug returns single product DTO or 404 PRODUCT_NOT_FOUND', async () => {
     const poolFound = { query: vi.fn().mockResolvedValue([[sampleProductRow]]) };
     const foundRes = await request(createApp(poolFound)).get(

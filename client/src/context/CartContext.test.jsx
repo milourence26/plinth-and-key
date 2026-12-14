@@ -84,6 +84,43 @@ describe('CartContext', () => {
     expect(screen.getByTestId('items')).toHaveTextContent('[]');
   });
 
+  it('sanitizes tampered localStorage entries (bad stockQty, negative priceCents, duplicate IDs) without NaN', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify([
+        { productId: 1, slug: 'a', name: 'Valid A', priceCents: 5000, stockQty: 'bad', quantity: 2 },
+        { productId: 1, slug: 'a', name: 'Valid A dup', priceCents: 5000, stockQty: 5, quantity: 1 },
+        { productId: 2, slug: 'b', name: 'Negative', priceCents: -100, stockQty: 5, quantity: 1 },
+        { productId: 3, slug: 'c', name: 'Zero stock', priceCents: 4000, stockQty: 0, quantity: 1 },
+      ])
+    );
+
+    function SanitizedHarness() {
+      const cart = useCart();
+      return (
+        <div>
+          <div data-testid="items">{JSON.stringify(cart.items.map((i) => [i.productId, i.quantity, i.stockQty]))}</div>
+          <div data-testid="subtotal">{cart.subtotalCents}</div>
+          <button onClick={() => cart.updateQuantity(1, 4)}>bump-1</button>
+        </div>
+      );
+    }
+
+    render(
+      <CartProvider>
+        <SanitizedHarness />
+      </CartProvider>
+    );
+
+    // Product 1 merged to qty 3 with finite sanitized stockQty (<=20); negative priceCents & zero stockQty rejected
+    expect(screen.getByTestId('items')).toHaveTextContent('[[1,3,20]]');
+    expect(screen.getByTestId('subtotal')).toHaveTextContent('15000');
+
+    await user.click(screen.getByText('bump-1'));
+    expect(screen.getByTestId('subtotal')).toHaveTextContent('20000');
+  });
+
   it('clamps or removes cart items via syncWithShortages', async () => {
     const user = userEvent.setup();
     render(

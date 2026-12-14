@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronRight, RefreshCw, Search, X } from 'lucide-react';
 import { api } from '../lib/api.js';
@@ -44,6 +44,8 @@ export function OrderManagementPage() {
   const [drawerLoading, setDrawerLoading] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [drawerError, setDrawerError] = useState(null);
+  const detailRequestIdRef = useRef(0);
+  const updatingRef = useRef(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchInput.trim()), 250);
@@ -75,15 +77,22 @@ export function OrderManagementPage() {
   }, [statusFilter, debouncedSearch, reloadNonce]);
 
   const openOrderDetail = async (orderNumber) => {
+    const requestId = ++detailRequestIdRef.current;
+    setSelectedOrder(null);
     setDrawerLoading(true);
     setDrawerError(null);
     try {
       const data = await api.getOrder(orderNumber);
+      if (detailRequestIdRef.current !== requestId) return;
       setSelectedOrder(data.order);
     } catch (err) {
+      if (detailRequestIdRef.current !== requestId) return;
+      setSelectedOrder(null);
       setDrawerError(err.message || 'Could not load order details.');
     } finally {
-      setDrawerLoading(false);
+      if (detailRequestIdRef.current === requestId) {
+        setDrawerLoading(false);
+      }
     }
   };
 
@@ -93,6 +102,7 @@ export function OrderManagementPage() {
   }, [highlightedOrder]);
 
   const closeDrawer = () => {
+    detailRequestIdRef.current += 1;
     setSelectedOrder(null);
     setDrawerLoading(false);
     setDrawerError(null);
@@ -104,6 +114,8 @@ export function OrderManagementPage() {
   };
 
   const handleTransition = async (orderNumber, nextStatus) => {
+    if (updatingRef.current || updatingStatus) return;
+    updatingRef.current = true;
     setUpdatingStatus(true);
     setDrawerError(null);
     try {
@@ -113,6 +125,7 @@ export function OrderManagementPage() {
     } catch (err) {
       setDrawerError(err.message || 'Status update failed.');
     } finally {
+      updatingRef.current = false;
       setUpdatingStatus(false);
     }
   };
@@ -247,6 +260,7 @@ export function OrderManagementPage() {
         </div>
       )}
 
+      {!error && (
       <div className="mt-6 overflow-hidden rounded-2xl border border-[#E4DFD5] bg-white">
         {loading ? (
           <div className="p-10 text-center text-sm text-[#6B665C]">Loading orders...</div>
@@ -313,6 +327,7 @@ export function OrderManagementPage() {
           </div>
         )}
       </div>
+      )}
 
       <OrderDetailDrawer
         order={selectedOrder}

@@ -194,7 +194,11 @@ export function CatalogPage() {
 
         <div className="mt-6 flex items-center justify-between text-xs text-[#6B665C]">
           <span>
-            {loading ? 'Loading catalog...' : `Showing ${products.length} item${products.length === 1 ? '' : 's'}`}
+            {loading
+              ? 'Loading catalog...'
+              : error
+              ? 'Catalog unavailable'
+              : `Showing ${products.length} item${products.length === 1 ? '' : 's'}`}
           </span>
           {hasActiveFilters && (
             <button
@@ -244,7 +248,7 @@ export function CatalogPage() {
               </div>
             ))}
           </div>
-        ) : !error && products.length === 0 ? (
+        ) : error ? null : products.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-[#E4DFD5] bg-white px-6 py-16 text-center">
             <p className="font-serif text-2xl text-[#1C1B18]">No matching workspace gear</p>
             <p className="mt-2 text-sm text-[#6B665C]">

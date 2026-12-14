@@ -5,32 +5,52 @@ export const FREE_SHIPPING_THRESHOLD_CENTS = 15000;
 export const FLAT_SHIPPING_CENTS = 1200;
 export const TAX_RATE = 0.08;
 
+function sanitizeStockQty(value) {
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) {
+    return Math.min(20, value);
+  }
+  return 20;
+}
+
 function loadStoredItems() {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (item) =>
-          item &&
-          Number.isInteger(Number(item.productId)) &&
-          Number(item.productId) > 0 &&
-          Number.isInteger(Number(item.quantity)) &&
-          Number(item.quantity) > 0 &&
-          typeof item.name === 'string' &&
-          Number.isFinite(Number(item.priceCents))
-      )
-      .map((item) => ({
-        productId: Number(item.productId),
-        slug: String(item.slug || ''),
-        name: item.name,
-        priceCents: Number(item.priceCents),
-        stockQty: Math.max(1, Number(item.stockQty || 20)),
-        imageUrl: String(item.imageUrl || ''),
-        quantity: Math.min(20, Number(item.quantity)),
-      }));
+
+    const byProductId = new Map();
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      if (typeof item.productId !== 'number' || !Number.isInteger(item.productId) || item.productId <= 0) continue;
+      if (typeof item.quantity !== 'number' || !Number.isInteger(item.quantity) || item.quantity <= 0) continue;
+      if (typeof item.name !== 'string' || item.name.trim() === '') continue;
+      if (typeof item.priceCents !== 'number' || !Number.isFinite(item.priceCents) || item.priceCents < 0) continue;
+      if (typeof item.stockQty === 'number' && item.stockQty <= 0) continue;
+
+      const stockQty = sanitizeStockQty(item.stockQty);
+      const existing = byProductId.get(item.productId);
+      if (existing) {
+        const mergedStock = Math.max(existing.stockQty, stockQty);
+        byProductId.set(item.productId, {
+          ...existing,
+          stockQty: mergedStock,
+          quantity: Math.min(mergedStock, existing.quantity + item.quantity),
+        });
+      } else {
+        byProductId.set(item.productId, {
+          productId: item.productId,
+          slug: String(item.slug || ''),
+          name: item.name,
+          priceCents: Math.round(item.priceCents),
+          stockQty,
+          imageUrl: String(item.imageUrl || ''),
+          quantity: Math.min(stockQty, item.quantity),
+        });
+      }
+    }
+
+    return [...byProductId.values()];
   } catch {
     return [];
   }
@@ -39,13 +59,14 @@ function loadStoredItems() {
 function cartReducer(state, action) {
   switch (action.type) {
     case 'ADD_ITEM': {
-      const { product, qty } = action;
-      const maxStock = Math.min(20, Math.max(0, Number(product.stockQty ?? 0)));
+      const { product } = action;
+      const safeQty = Math.max(1, Math.floor(Number(action.qty) || 1));
+      const maxStock = Math.min(20, Math.max(0, Math.floor(Number(product.stockQty) || 0)));
       if (maxStock <= 0) return state;
 
       const existing = state.find((i) => i.productId === Number(product.id));
       if (existing) {
-        const nextQty = Math.min(maxStock, existing.quantity + qty);
+        const nextQty = Math.min(maxStock, existing.quantity + safeQty);
         return state.map((i) =>
           i.productId === Number(product.id)
             ? {
@@ -67,19 +88,21 @@ function cartReducer(state, action) {
           priceCents: Number(product.priceCents),
           stockQty: maxStock,
           imageUrl: product.imageUrl,
-          quantity: Math.min(maxStock, Math.max(1, qty)),
+          quantity: Math.min(maxStock, safeQty),
         },
       ];
     }
 
     case 'UPDATE_QTY': {
-      const { productId, qty } = action;
-      if (qty <= 0) {
+      const { productId } = action;
+      const nextQty = Math.floor(Number(action.qty));
+      if (!Number.isFinite(nextQty)) return state;
+      if (nextQty <= 0) {
         return state.filter((i) => i.productId !== Number(productId));
       }
       return state.map((i) =>
         i.productId === Number(productId)
-          ? { ...i, quantity: Math.min(Math.min(20, i.stockQty), qty) }
+          ? { ...i, quantity: Math.min(Math.min(20, sanitizeStockQty(i.stockQty)), nextQty) }
           : i
       );
     }

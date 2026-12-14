@@ -147,4 +147,28 @@ describe('OrderManagementPage', () => {
     });
     expect(screen.queryByRole('button', { name: /Mark as Paid/i })).not.toBeInTheDocument();
   });
+
+  it('keeps error visible in drawer when inspecting an order fails and hides stale orders on list error', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'getOrders')
+      .mockResolvedValueOnce({
+        orders: [pendingOrderSummary],
+        summary: summaryData,
+      })
+      .mockRejectedValueOnce(new Error('DB temporarily unavailable'));
+    vi.spyOn(api, 'getOrder').mockRejectedValue(new Error('Order not found: PK-MISSING'));
+
+    renderAdmin('/admin/orders?highlight=PK-MISSING');
+
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => {
+      expect(dialog).toHaveTextContent(/Order not found: PK-MISSING/i);
+    });
+
+    await user.click(screen.getByRole('button', { name: /Close order details/i }));
+    await user.click(screen.getByRole('button', { name: /^Pending/i }));
+
+    expect(await screen.findByText(/DB temporarily unavailable/i)).toBeInTheDocument();
+    expect(screen.queryByText('PK-20261214-1003')).not.toBeInTheDocument();
+  });
 });

@@ -127,4 +127,27 @@ describe('CatalogPage', () => {
       { timeout: 2000 }
     );
   });
+
+  it('hides stale products when a subsequent filter refetch fails', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api, 'getCategories').mockResolvedValue({ categories: mockCategories });
+    vi.spyOn(api, 'getProducts')
+      .mockResolvedValueOnce({ products: mockProducts })
+      .mockRejectedValueOnce(new Error('Network offline'));
+
+    render(
+      <MemoryRouter>
+        <CartProvider>
+          <CatalogPage />
+        </CartProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Plinth 75 Mechanical Keyboard')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Keyboards/i }));
+
+    expect(await screen.findByText(/Could not load the catalog/i)).toBeInTheDocument();
+    expect(screen.queryByText('Plinth 75 Mechanical Keyboard')).not.toBeInTheDocument();
+  });
 });
