@@ -3,15 +3,24 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from '../context/AuthContext.jsx';
+import { ToastProvider, useToast } from '../context/ToastContext.jsx';
+import { ToastViewport } from '../components/ToastViewport.jsx';
 import { LoginPage } from './LoginPage.jsx';
 
 function HomeStatus() {
   const { user, signOut } = useAuth();
+  const { showToast } = useToast();
   return (
     <div>
       <p data-testid="auth-user">{user ? `${user.name} (${user.email})` : 'Guest'}</p>
       {user && (
-        <button type="button" onClick={signOut}>
+        <button
+          type="button"
+          onClick={() => {
+            signOut();
+            showToast('Signed out successfully', 'info');
+          }}
+        >
           Sign Out
         </button>
       )}
@@ -22,12 +31,15 @@ function HomeStatus() {
 function renderLogin() {
   return render(
     <MemoryRouter initialEntries={['/login']}>
-      <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<HomeStatus />} />
-        </Routes>
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<HomeStatus />} />
+          </Routes>
+          <ToastViewport />
+        </AuthProvider>
+      </ToastProvider>
     </MemoryRouter>
   );
 }
@@ -62,9 +74,11 @@ describe('LoginPage & AuthContext', () => {
     expect(await screen.findByTestId('auth-user')).toHaveTextContent(
       'Maya Lin (maya.lin@example.com)'
     );
+    expect(screen.getByRole('status')).toHaveTextContent(/Signed in as Maya Lin/i);
 
     await user.click(screen.getByRole('button', { name: /Sign Out/i }));
     expect(screen.getByTestId('auth-user')).toHaveTextContent('Guest');
+    expect(screen.getByRole('status')).toHaveTextContent(/Signed out successfully/i);
   });
 
   it('signs in via email and password form and redirects home', async () => {

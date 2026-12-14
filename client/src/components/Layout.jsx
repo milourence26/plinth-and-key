@@ -3,13 +3,21 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ClipboardList, LogOut, ShoppingBag, Store, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { CartDrawer } from './CartDrawer.jsx';
+import { ToastViewport } from './ToastViewport.jsx';
 
 const STACK_BADGES = ['React', 'Node.js', 'Express', 'MySQL'];
 
 export function Layout() {
   const { user, signOut } = useAuth();
   const { itemCount, openDrawer } = useCart();
+  const { showToast } = useToast();
+
+  const handleSignOut = () => {
+    signOut();
+    showToast('Signed out successfully', 'info');
+  };
   const [badgePopping, setBadgePopping] = useState(false);
   const prevCountRef = useRef(itemCount);
 
@@ -81,7 +89,7 @@ export function Layout() {
                 </span>
                 <button
                   type="button"
-                  onClick={signOut}
+                  onClick={handleSignOut}
                   aria-label="Sign out"
                   title="Sign out"
                   className="rounded-full p-1 text-[#5E6B61] transition-colors hover:bg-[#EAECE5] hover:text-[#1A221D] cursor-pointer"
@@ -163,6 +171,7 @@ export function Layout() {
       </footer>
 
       <CartDrawer />
+      <ToastViewport />
     </div>
   );
 }

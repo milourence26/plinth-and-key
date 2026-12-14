@@ -14,6 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 const SHOWCASE_SLIDES = [
   {
@@ -56,6 +57,7 @@ function evaluatePasswordStrength(pw) {
 export function LoginPage() {
   const navigate = useNavigate();
   const { signIn, signInDemo } = useAuth();
+  const { showToast } = useToast();
 
   const [mode, setMode] = useState('signin');
   const [name, setName] = useState('');
@@ -105,12 +107,19 @@ export function LoginPage() {
       return;
     }
 
-    signIn({ name: isSignUp ? name : '', email });
+    const signedUser = signIn({ name: isSignUp ? name : '', email });
+    showToast(
+      isSignUp
+        ? `Account created — welcome, ${signedUser.name}`
+        : `Welcome back, ${signedUser.name}`,
+      'success'
+    );
     navigate('/');
   };
 
   const handleDemoSignIn = () => {
-    signInDemo();
+    const demoUser = signInDemo();
+    showToast(`Signed in as ${demoUser.name} (Demo)`, 'success');
     navigate('/');
   };
 

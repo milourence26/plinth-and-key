@@ -81,14 +81,19 @@ export function AuthProvider({ children }) {
       signIn: ({ name, email }) => {
         const cleanEmail = String(email || '').trim().toLowerCase();
         const cleanName = String(name || '').trim() || nameFromEmail(cleanEmail);
-        setUser({
+        const nextUser = {
           name: cleanName,
           email: cleanEmail,
           initials: initialsFromName(cleanName),
           isDemo: false,
-        });
+        };
+        setUser(nextUser);
+        return nextUser;
       },
-      signInDemo: () => setUser(DEMO_MEMBER),
+      signInDemo: () => {
+        setUser(DEMO_MEMBER);
+        return DEMO_MEMBER;
+      },
       signOut: () => setUser(null),
     }),
     [user]
