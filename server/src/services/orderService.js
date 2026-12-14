@@ -1,6 +1,53 @@
 import { AppError } from '../middleware/errorHandler.js';
 import { calculateOrderTotals } from '../lib/pricing.js';
 import { generateOrderNumber } from '../lib/orderNumber.js';
+import { escapeLikePattern } from './catalogService.js';
+import { ORDER_STATUSES } from '../validation/orderSchemas.js';
+
+export const ALLOWED_STATUS_TRANSITIONS = {
+  pending: ['paid', 'processing', 'cancelled'],
+  paid: ['processing', 'shipped', 'cancelled'],
+  processing: ['shipped', 'delivered', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
+const RESTOCKABLE_PRE_SHIP_STATUSES = new Set(['pending', 'paid', 'processing']);
+
+function mapOrderRow(row) {
+  return {
+    id: Number(row.id),
+    orderNumber: row.order_number,
+    customerName: row.customer_name,
+    customerEmail: row.customer_email,
+    shippingAddress: row.shipping_address,
+    shippingCity: row.shipping_city,
+    shippingPostalCode: row.shipping_postal_code,
+    shippingCountry: row.shipping_country,
+    paymentMethod: row.payment_method,
+    subtotalCents: Number(row.subtotal_cents),
+    shippingCents: Number(row.shipping_cents),
+    taxCents: Number(row.tax_cents),
+    totalCents: Number(row.total_cents),
+    status: row.status,
+    notes: row.notes ?? null,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at,
+    ...(row.item_count !== undefined ? { itemCount: Number(row.item_count) } : {}),
+  };
+}
+
+function mapOrderItemRow(row) {
+  return {
+    productId: Number(row.product_id),
+    productName: row.product_name_snapshot,
+    productSku: row.product_sku_snapshot,
+    unitPriceCents: Number(row.unit_price_cents_snapshot),
+    quantity: Number(row.quantity),
+    lineTotalCents: Number(row.line_total_cents),
+  };
+}
 
 function mergeOrderItems(items) {
   const merged = new Map();
@@ -161,6 +208,152 @@ export async function createOrder(pool, payload) {
       notes,
       createdAt: new Date().toISOString(),
       items: lineItems,
+    };
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+export async function listOrders(pool, filters = {}) {
+  const conditions = [];
+  const params = [];
+
+  if (filters.status) {
+    conditions.push('o.status = ?');
+    params.push(filters.status);
+  }
+
+  if (typeof filters.search === 'string' && filters.search.trim() !== '') {
+    const pattern = `%${escapeLikePattern(filters.search.trim())}%`;
+    conditions.push(
+      "(o.order_number LIKE ? ESCAPE '\\\\' OR o.customer_name LIKE ? ESCAPE '\\\\' OR o.customer_email LIKE ? ESCAPE '\\\\')"
+    );
+    params.push(pattern, pattern, pattern);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const [orderRows] = await pool.query(
+    `
+    SELECT
+      o.*,
+      COALESCE(SUM(oi.quantity), 0) AS item_count
+    FROM orders o
+    LEFT JOIN order_items oi ON oi.order_id = o.id
+    ${whereClause}
+    GROUP BY o.id
+    ORDER BY o.created_at DESC, o.id DESC
+    `,
+    params
+  );
+
+  const [summaryRows] = await pool.query(`
+    SELECT
+      status,
+      COUNT(*) AS order_count,
+      COALESCE(SUM(total_cents), 0) AS revenue_cents
+    FROM orders
+    GROUP BY status
+  `);
+
+  const countsByStatus = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0]));
+  let totalOrders = 0;
+  let grossRevenueCents = 0;
+
+  for (const row of summaryRows) {
+    const count = Number(row.order_count);
+    const revenue = Number(row.revenue_cents);
+    if (row.status in countsByStatus) {
+      countsByStatus[row.status] = count;
+    }
+    totalOrders += count;
+    if (row.status !== 'cancelled') {
+      grossRevenueCents += revenue;
+    }
+  }
+
+  return {
+    orders: orderRows.map(mapOrderRow),
+    summary: {
+      totalOrders,
+      grossRevenueCents,
+      countsByStatus,
+    },
+  };
+}
+
+export async function getOrderByNumber(pool, orderNumber) {
+  const [orderRows] = await pool.query(
+    'SELECT * FROM orders WHERE order_number = ? LIMIT 1',
+    [orderNumber]
+  );
+
+  if (orderRows.length === 0) {
+    throw new AppError(404, 'ORDER_NOT_FOUND', `Order not found: ${orderNumber}`);
+  }
+
+  const order = mapOrderRow(orderRows[0]);
+  const [itemRows] = await pool.query(
+    'SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC',
+    [order.id]
+  );
+
+  return {
+    ...order,
+    items: itemRows.map(mapOrderItemRow),
+  };
+}
+
+export async function updateOrderStatus(pool, orderNumber, nextStatus) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [orderRows] = await conn.query(
+      'SELECT * FROM orders WHERE order_number = ? FOR UPDATE',
+      [orderNumber]
+    );
+
+    if (orderRows.length === 0) {
+      throw new AppError(404, 'ORDER_NOT_FOUND', `Order not found: ${orderNumber}`);
+    }
+
+    const currentOrder = orderRows[0];
+    const allowedNext = ALLOWED_STATUS_TRANSITIONS[currentOrder.status] || [];
+
+    if (!allowedNext.includes(nextStatus)) {
+      throw new AppError(
+        409,
+        'INVALID_STATUS_TRANSITION',
+        `Cannot transition order ${orderNumber} from "${currentOrder.status}" to "${nextStatus}"`,
+        [{ currentStatus: currentOrder.status, requestedStatus: nextStatus, allowedNext }]
+      );
+    }
+
+    const [itemRows] = await conn.query(
+      'SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC',
+      [currentOrder.id]
+    );
+
+    if (nextStatus === 'cancelled' && RESTOCKABLE_PRE_SHIP_STATUSES.has(currentOrder.status)) {
+      for (const item of itemRows) {
+        await conn.query(
+          'UPDATE products SET stock_qty = stock_qty + ? WHERE id = ?',
+          [Number(item.quantity), Number(item.product_id)]
+        );
+      }
+    }
+
+    await conn.query('UPDATE orders SET status = ? WHERE id = ?', [nextStatus, currentOrder.id]);
+
+    await conn.commit();
+
+    return {
+      ...mapOrderRow({ ...currentOrder, status: nextStatus }),
+      items: itemRows.map(mapOrderItemRow),
     };
   } catch (err) {
     await conn.rollback();
