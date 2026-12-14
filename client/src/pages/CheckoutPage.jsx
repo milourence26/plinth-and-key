@@ -7,6 +7,7 @@ import {
   TAX_RATE,
   useCart,
 } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
 import { formatCents } from '../lib/format.js';
 
@@ -27,11 +28,12 @@ const PAYMENT_OPTIONS = [
 
 export function CheckoutPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { items, subtotalCents, syncWithShortages, clearCart } = useCart();
 
   const [form, setForm] = useState({
-    customerName: '',
-    customerEmail: '',
+    customerName: user?.name || '',
+    customerEmail: user?.email || '',
     shippingAddress: '',
     shippingCity: '',
     shippingPostalCode: '',

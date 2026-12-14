@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { ClipboardList, ShoppingBag, Store } from 'lucide-react';
+import { ClipboardList, LogOut, ShoppingBag, Store, User } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { CartDrawer } from './CartDrawer.jsx';
 
 const STACK_BADGES = ['React', 'Node.js', 'Express', 'MySQL'];
 
 export function Layout() {
+  const { user, signOut } = useAuth();
   const { itemCount, openDrawer } = useCart();
   const [badgePopping, setBadgePopping] = useState(false);
   const prevCountRef = useRef(itemCount);
@@ -68,6 +70,40 @@ export function Layout() {
               <span className="hidden sm:inline">Order Management</span>
               <span className="sm:hidden">Orders</span>
             </NavLink>
+
+            {user ? (
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#DFE3DA] bg-white py-1 pl-1.5 pr-2 text-xs">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2F5D4A] font-mono text-[10px] font-semibold text-white">
+                  {user.initials}
+                </span>
+                <span className="hidden md:inline max-w-24 truncate font-medium text-[#1A221D]">
+                  {user.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="rounded-full p-1 text-[#5E6B61] transition-colors hover:bg-[#EAECE5] hover:text-[#1A221D] cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? 'bg-white text-[#1A221D] shadow-[0_2px_10px_-3px_rgba(28,27,24,0.12)] ring-1 ring-[#DFE3DA]'
+                      : 'text-[#5E6B61] hover:bg-white/70 hover:text-[#1A221D]'
+                  }`
+                }
+              >
+                <User className="h-4 w-4" />
+                <span className="hidden md:inline">Sign In</span>
+              </NavLink>
+            )}
 
             <button
               type="button"

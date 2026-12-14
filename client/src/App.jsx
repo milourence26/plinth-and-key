@@ -6,6 +6,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage.jsx';
 import { CheckoutPage } from './pages/CheckoutPage.jsx';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage.jsx';
 import { OrderManagementPage } from './pages/OrderManagementPage.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -41,6 +42,7 @@ export function App() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/orders/:orderNumber" element={<OrderConfirmationPage />} />
           <Route path="/admin/orders" element={<OrderManagementPage />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
