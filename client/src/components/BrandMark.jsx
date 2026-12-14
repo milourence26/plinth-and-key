@@ -1,39 +1,13 @@
-export function BrandMark({ className = 'h-7 w-7' }) {
+export function BrandMark({ className = 'h-8 w-8' }) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 64 64"
+    <span
       aria-hidden="true"
-      className={className}
+      className={`relative inline-flex select-none items-center justify-center overflow-hidden rounded-[10px] bg-gradient-to-br from-[#233028] to-[#161D19] shadow-[0_2px_8px_-2px_rgba(26,34,29,0.35)] ring-1 ring-inset ring-white/10 ${className}`}
     >
-      <rect width="64" height="64" rx="16" fill="#1A221D" />
-      <rect
-        x="4"
-        y="4"
-        width="56"
-        height="56"
-        rx="12"
-        fill="none"
-        stroke="#2F5D4A"
-        strokeWidth="2.2"
-      />
-      <rect x="16" y="47" width="32" height="3.5" rx="1.75" fill="#B57B45" />
-      <text
-        x="32"
-        y="37"
-        textAnchor="middle"
-        fontFamily="Fraunces, Georgia, serif"
-        fontSize="24"
-        fontWeight="600"
-        letterSpacing="-0.5"
-        fill="#F4F5F0"
-      >
-        P
-        <tspan fill="#B57B45" fontSize="20">
-          &amp;
-        </tspan>
-        K
-      </text>
-    </svg>
+      <span className="font-serif text-[13px] font-medium leading-none tracking-[-0.04em] text-[#F4F5F0]">
+        P<span className="mx-[0.5px] italic text-[#D29B66]">&amp;</span>K
+      </span>
+      <span className="absolute bottom-[4px] h-[2px] w-4 rounded-full bg-[#B57B45]/90" />
+    </span>
   );
 }
