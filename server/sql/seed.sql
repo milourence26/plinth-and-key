@@ -24,7 +24,7 @@ VALUES
     JSON_OBJECT('Layout', '75% (82 keys)', 'Chassis', '6063 CNC Aluminum', 'Switches', 'Hot-swappable Tactile 55g', 'Connectivity', 'USB-C / 2.4GHz / Bluetooth 5.3', 'Weight', '1.62 kg'),
     18900,
     14,
-    '/images/products/plinth-75-mechanical-keyboard.png',
+    '/images/products/plinth-75-mechanical-keyboard.jpg',
     TRUE
   ),
   (
@@ -37,7 +37,7 @@ VALUES
     JSON_OBJECT('Keys', '20 keys + Rotary Encoder', 'Base Material', 'Sandblasted Solid Brass', 'Firmware', 'QMK / VIA Programmable', 'Battery', '1800 mAh (up to 6 weeks)', 'Weight', '540 g'),
     8400,
     3,
-    '/images/products/brass-weight-numpad-20.png',
+    '/images/products/brass-weight-numpad-20.jpg',
     TRUE
   ),
   (
@@ -50,7 +50,7 @@ VALUES
     JSON_OBJECT('Timber', 'FSC American Black Walnut', 'Dimensions', '325 x 82 x 19 mm', 'Angle', '6-degree ergonomic bevel', 'Finish', 'Matte natural hardwax oil', 'Feet', 'Recessed cork grips'),
     5200,
     18,
-    '/images/products/monolith-walnut-wrist-rest.png',
+    '/images/products/monolith-walnut-wrist-rest.jpg',
     FALSE
   ),
   (
@@ -63,7 +63,7 @@ VALUES
     JSON_OBJECT('Color Rendering', 'CRI 97+ Ra', 'Color Temp', '2700K - 5500K stepless', 'Mount', 'Counterweighted clamp (5-45 mm)', 'Controller', 'Wireless aluminum desk dial', 'Power', 'USB-C 5V / 1.5A'),
     11800,
     16,
-    '/images/products/arc-halo-monitor-light-bar.png',
+    '/images/products/arc-halo-monitor-light-bar.jpg',
     TRUE
   ),
   (
@@ -76,7 +76,7 @@ VALUES
     JSON_OBJECT('Luminous Flux', '850 Lumens (dimmable)', 'Materials', 'Powder-coated steel & brass', 'Reach', '560 mm articulated arm', 'Dimming', 'Touch-capacitive base ring', 'Cord', '2.0 m braided charcoal linen'),
     16400,
     9,
-    '/images/products/foundry-architect-task-lamp.png',
+    '/images/products/foundry-architect-task-lamp.jpg',
     TRUE
   ),
   (
@@ -89,7 +89,7 @@ VALUES
     JSON_OBJECT('Width', '1120 x 235 x 110 mm', 'Load Rating', 'Up to 35 kg distributed', 'Materials', 'Walnut veneer & powder-coated steel', 'Under-Shelf', 'Integrated felt-lined steel tray', 'Assembly', 'Tool-free in 2 minutes'),
     22900,
     7,
-    '/images/products/walnut-plinth-dual-monitor-shelf.png',
+    '/images/products/walnut-plinth-dual-monitor-shelf.jpg',
     TRUE
   ),
   (
@@ -102,7 +102,7 @@ VALUES
     JSON_OBJECT('Dimensions', '540 x 220 x 92 mm', 'Thickness', '5 mm 5052 anodized aluminum', 'Load Rating', 'Up to 22 kg', 'Finish', 'Warm stone-silver bead blast', 'Protection', 'Natural cork base pads'),
     13800,
     0,
-    '/images/products/anodized-single-display-riser.png',
+    '/images/products/anodized-single-display-riser.jpg',
     FALSE
   ),
   (
@@ -115,7 +115,7 @@ VALUES
     JSON_OBJECT('Slot Width', 'Adjustable 12 - 24 mm', 'Body', 'Bead-blasted aluminum + silicone', 'Weight', '780 g tip-resistant base', 'Footprint', '150 x 95 mm', 'Tool Included', '2.5 mm hex key'),
     6800,
     22,
-    '/images/products/vertical-machined-laptop-dock.png',
+    '/images/products/vertical-machined-laptop-dock.jpg',
     FALSE
   ),
   (
@@ -128,7 +128,7 @@ VALUES
     JSON_OBJECT('Size', '900 x 400 x 4 mm', 'Surface', '100% Merino wool felt', 'Backing', 'Natural latex anti-slip grid', 'Color', 'Heathered Warm Ash', 'Care', 'Spot clean with damp cloth'),
     6400,
     24,
-    '/images/products/merino-wool-desk-pad-large.png',
+    '/images/products/merino-wool-desk-pad-large.jpg',
     TRUE
   ),
   (
@@ -141,7 +141,7 @@ VALUES
     JSON_OBJECT('Size', '800 x 350 x 3 mm', 'Leather', 'Full-grain vegetable-tanned', 'Underside', 'Micro-suede protective backing', 'Color', 'Terracotta Saddle', 'Edges', 'Waxed & hand-burnished'),
     9600,
     11,
-    '/images/products/full-grain-saddle-desk-mat.png',
+    '/images/products/full-grain-saddle-desk-mat.jpg',
     FALSE
   ),
   (
@@ -154,7 +154,7 @@ VALUES
     JSON_OBJECT('DAC Chip', '32-bit / 384kHz PCM & DSD256', 'Outputs', '6.35 mm SE, 4.4 mm Balanced, RCA', 'Output Power', '1400 mW @ 32 Ohms', 'Input', 'USB-C & Optical TOSLINK', 'Chassis', 'Anodized charcoal aluminum'),
     24900,
     8,
-    '/images/products/studio-reference-desktop-dac.png',
+    '/images/products/studio-reference-desktop-dac.jpg',
     TRUE
   ),
   (
@@ -167,7 +167,7 @@ VALUES
     JSON_OBJECT('Channels', '3 slots (up to 5 mm cables)', 'Materials', 'Weighted steel & natural cork', 'Dimensions', '142 x 74 x 18 mm', 'Weight', '410 g', 'Finish', 'Matte obsidian powder coat'),
     3800,
     25,
-    '/images/products/weighted-cable-anchor-tray.png',
+    '/images/products/weighted-cable-anchor-tray.jpg',
     FALSE
   )
 ON DUPLICATE KEY UPDATE
