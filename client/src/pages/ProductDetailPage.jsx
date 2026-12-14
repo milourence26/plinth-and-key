@@ -1,0 +1,221 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, CheckCircle2, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
+import { api } from '../lib/api.js';
+import { formatCents } from '../lib/format.js';
+import { useCart } from '../context/CartContext.jsx';
+import { StockPill } from '../components/ProductCard.jsx';
+
+export function ProductDetailPage() {
+  const { slug } = useParams();
+  const { addItem, openDrawer } = useCart();
+
+  const [product, setProduct] = useState(null);
+  const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setNotFound(false);
+    setError(null);
+    setQuantity(1);
+
+    api
+      .getProduct(slug)
+      .then((data) => {
+        if (active) {
+          setProduct(data.product);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err.status === 404) {
+          setNotFound(true);
+        } else {
+          setError(err.message || 'Unable to load product details.');
+        }
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 animate-pulse">
+        <div className="h-4 w-48 rounded bg-[#E4DFD5]" />
+        <div className="mt-8 grid gap-10 lg:grid-cols-2">
+          <div className="aspect-square rounded-2xl bg-[#EFECE5]" />
+          <div className="space-y-4">
+            <div className="h-8 w-3/4 rounded bg-[#EFECE5]" />
+            <div className="h-5 w-1/3 rounded bg-[#EFECE5]" />
+            <div className="h-24 w-full rounded bg-[#EFECE5]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A85A34]">404</p>
+        <h1 className="mt-2 font-serif text-4xl text-[#1C1B18]">Product not found</h1>
+        <p className="mt-3 text-sm text-[#6B665C]">
+          The item you are looking for may have been moved or is no longer in our catalog.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#1C1B18] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A85A34]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Catalog
+        </Link>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <p className="text-base font-semibold text-red-800">{error || 'Unable to load product.'}</p>
+        <Link to="/" className="mt-4 inline-block text-sm font-medium text-[#A85A34] hover:underline">
+          Return to Catalog
+        </Link>
+      </div>
+    );
+  }
+
+  const maxSelectable = Math.min(20, product.stockQty);
+  const specEntries = Object.entries(product.specs || {});
+
+  const handleAddToCart = () => {
+    if (product.stockQty <= 0) return;
+    addItem(product, quantity);
+    openDrawer();
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#6B665C]">
+        <Link to="/" className="hover:text-[#1C1B18]">
+          Shop
+        </Link>
+        <span>/</span>
+        <span>{product.categoryName}</span>
+        <span>/</span>
+        <span className="truncate font-medium text-[#1C1B18]">{product.name}</span>
+      </nav>
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-2xl border border-[#E4DFD5] bg-[#F5F2EB]">
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              className="aspect-square w-full object-cover"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col lg:col-span-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#A85A34]">
+              {product.categoryName}
+            </span>
+            <span className="text-[#E4DFD5]">•</span>
+            <span className="font-mono text-xs text-[#6B665C]">SKU {product.sku}</span>
+            <StockPill stockQty={product.stockQty} />
+          </div>
+
+          <h1 className="mt-3 font-serif text-3xl leading-tight text-[#1C1B18] sm:text-4xl">
+            {product.name}
+          </h1>
+          <p className="mt-2 text-base text-[#6B665C]">{product.tagline}</p>
+
+          <p className="mt-5 font-mono text-2xl font-semibold text-[#1C1B18] tabular-nums">
+            {formatCents(product.priceCents)}
+          </p>
+
+          <p className="mt-5 text-sm leading-relaxed text-[#3D3A34]">{product.description}</p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center rounded-lg border border-[#E4DFD5] bg-white">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={quantity <= 1 || product.stockQty <= 0}
+                aria-label="Decrease quantity"
+                className="p-3 text-[#1C1B18] hover:bg-[#F7F5F0] rounded-l-lg disabled:opacity-40 cursor-pointer"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <span
+                data-testid="detail-qty"
+                className="min-w-10 text-center font-mono text-sm font-semibold tabular-nums"
+              >
+                {product.stockQty <= 0 ? 0 : quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.min(maxSelectable, q + 1))}
+                disabled={quantity >= maxSelectable || product.stockQty <= 0}
+                aria-label="Increase quantity"
+                className="p-3 text-[#1C1B18] hover:bg-[#F7F5F0] rounded-r-lg disabled:opacity-40 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={product.stockQty <= 0}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#A85A34] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#8C4726] disabled:bg-[#EFECE5] disabled:text-[#6B665C] disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              {product.stockQty <= 0 ? 'Currently Out of Stock' : 'Add to Cart'}
+            </button>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-[#E4DFD5] bg-white p-4 sm:grid-cols-3">
+            <div className="flex items-center gap-2 text-xs text-[#6B665C]">
+              <Truck className="h-4 w-4 text-[#A85A34] shrink-0" />
+              <span>Free shipping $150+</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-[#6B665C]">
+              <CheckCircle2 className="h-4 w-4 text-[#A85A34] shrink-0" />
+              <span>Live MySQL stock</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-[#6B665C]">
+              <ShieldCheck className="h-4 w-4 text-[#A85A34] shrink-0" />
+              <span>Simulated checkout</span>
+            </div>
+          </div>
+
+          {specEntries.length > 0 && (
+            <div className="mt-8">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#6B665C]">
+                Technical Specifications
+              </h2>
+              <dl className="mt-3 divide-y divide-[#E4DFD5] rounded-xl border border-[#E4DFD5] bg-white">
+                {specEntries.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-2 gap-4 px-4 py-3 text-sm">
+                    <dt className="font-medium text-[#6B665C]">{label}</dt>
+                    <dd className="text-right font-medium text-[#1C1B18]">{String(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
