@@ -124,7 +124,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[780px] px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-[820px] px-4 py-8 sm:px-6 sm:py-10">
       <Link
         to="/"
         className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#5E6B61] transition-colors hover:text-[#1A221D]"
@@ -138,26 +138,26 @@ export function LoginPage() {
         <div
           onMouseEnter={() => setCarouselPaused(true)}
           onMouseLeave={() => setCarouselPaused(false)}
-          className="order-2 flex flex-col justify-between bg-[#1A221D] p-6 text-[#F4F5F0] md:order-1 md:col-span-5"
+          className="order-2 flex flex-col justify-between gap-4 bg-[#1A221D] p-6 text-[#F4F5F0] md:order-1 md:col-span-5"
         >
           <h2
             key={activeSlide.slug}
-            className="animate-card-rise font-serif text-2xl leading-snug tracking-tight text-white"
+            className="animate-card-rise font-serif text-xl leading-snug tracking-tight text-white sm:text-2xl"
           >
             {activeSlide.quote}
           </h2>
 
-          <div className="my-4">
-            <div className="group overflow-hidden rounded-xl border border-white/10 bg-[#243028]">
-              <div className="overflow-hidden bg-[#EFECE5]">
+          <div>
+            <div className="group overflow-hidden rounded-2xl border border-white/10 bg-[#243028] shadow-md">
+              <div className="aspect-square w-full overflow-hidden">
                 <img
                   key={activeSlide.image}
                   src={activeSlide.image}
                   alt={`${activeSlide.title} studio preview`}
-                  className="animate-fade-in h-44 w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  className="animate-fade-in h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#243028] px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#243028] px-3.5 py-2.5">
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-white">{activeSlide.title}</p>
                   <p className="truncate font-mono text-[10px] text-[#DCE3DC]">
@@ -173,7 +173,7 @@ export function LoginPage() {
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between">
+            <div className="mt-3 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 {SHOWCASE_SLIDES.map((slide, idx) => (
                   <button
@@ -220,10 +220,6 @@ export function LoginPage() {
               </div>
             </div>
           </div>
-
-          <p className="border-t border-white/10 pt-3 text-[11px] leading-relaxed text-[#B6C2B9]">
-            Sign in to pre-fill simulated checkout, or browse and manage orders freely as a guest.
-          </p>
         </div>
 
         {/* Right Normal-Size Form Panel (sits first above fold on mobile) */}
